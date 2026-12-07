@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.ruff_cache/
+# generated data - rebuild with: python -m data.build
+data/raw/
+data/*.db
+data/*.db-*
+logs/
+media/_tmp/
