@@ -7,7 +7,7 @@ Ask a business question in plain English and get the SQL, the answer, and a char
 | Phase | What | Status |
 |---|---|---|
 | 1 | Data foundation: messy data → cleaned SQLite DB, 15 hand-written SQL analyses | ✅ |
-| 2 | Basic text-to-SQL with an LLM | ⏳ |
+| 2 | Basic text-to-SQL with an LLM (local Ollama or Claude) | ✅ |
 | 3 | Tool-using agent + chat UI | ⏳ |
 | 4 | Evaluation benchmark | ⏳ |
 | 5 | Guardrails, REST API, tests, CI, Docker | ⏳ |
