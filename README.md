@@ -8,10 +8,20 @@ Ask a business question in plain English and get the SQL, the answer, and a char
 |---|---|---|
 | 1 | Data foundation: messy data → cleaned SQLite DB, 15 hand-written SQL analyses | ✅ |
 | 2 | Basic text-to-SQL with an LLM (local Ollama or Claude) | ✅ |
-| 3 | Tool-using agent + chat UI | ⏳ |
+| 3 | Tool-using agent + Streamlit chat UI | ✅ |
 | 4 | Evaluation benchmark | ⏳ |
 | 5 | Guardrails, REST API, tests, CI, Docker | ⏳ |
 | 6 | Polish, demo, write-up | ⏳ |
+
+## Demo
+
+https://github.com/rishab2111/askdata-ai-analyst/raw/main/media/phase3/demo.mp4
+
+![AskData answering a question](media/phase3/03_answer.png)
+
+The agent looks up real values before filtering, fixes its own SQL errors, and shows its work (SQL + step-by-step trace):
+
+![SQL and agent trace](media/phase3/02_sql_and_trace.png)
 
 ## Phase 1 highlights
 
@@ -29,4 +39,6 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m data.build              # generate + clean + load the database
 python -m scripts.run_analysis    # run the 15 analyses and draw charts
+ollama pull qwen3-coder           # free local model (or set LLM_PROVIDER=anthropic in .env)
+streamlit run ui/app.py           # chat UI at http://localhost:8501
 ```

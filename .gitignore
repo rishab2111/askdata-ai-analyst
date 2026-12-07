@@ -10,3 +10,4 @@ data/*.db
 data/*.db-*
 logs/
 media/_tmp/
+.claude/
