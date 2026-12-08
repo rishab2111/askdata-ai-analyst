@@ -1,0 +1,454 @@
+{
+  "label": "g-v1-holdout",
+  "model": "ollama/gemma4:e4b \u00b7 prompt v1 (re-graded)",
+  "summary": {
+    "n": 10,
+    "accuracy_pct": 80.0,
+    "by_difficulty": {
+      "easy": 100.0,
+      "medium": 100.0,
+      "hard": 66.7
+    },
+    "median_latency_s": 14.7,
+    "p90_latency_s": 30.7,
+    "avg_tool_calls": 1.7,
+    "recovered_from_sql_error": 0,
+    "avg_tokens": 5312,
+    "total_cost_usd": 0.0,
+    "agent_errors": 0
+  },
+  "results": [
+    {
+      "id": "x01",
+      "difficulty": "easy",
+      "question": "How many products have a list price above 10,000 rupees?",
+      "correct": true,
+      "answer": "There are 17 products with a list price exceeding \u20b910,000.",
+      "sql": "SELECT COUNT(product_id) FROM products WHERE price > 10000",
+      "gold_sql": "SELECT COUNT(*) FROM products WHERE price > 10000",
+      "pred_rows": [
+        {
+          "COUNT(product_id)": 17
+        }
+      ],
+      "gold_rows": [
+        {
+          "COUNT(*)": 17
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 4.83,
+      "input_tokens": 2965,
+      "output_tokens": 199,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x02",
+      "difficulty": "medium",
+      "question": "What is the total revenue from the Beauty category in 2024?",
+      "correct": true,
+      "answer": "The total revenue generated from the Beauty category in 2024 was \u20b928.46 lakh. This calculation includes all orders with a status other than 'cancelled' and is based on the actual unit price paid for the products.",
+      "sql": "SELECT SUM(T1.quantity * T1.unit_price) FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id INNER JOIN products AS T3 ON T1.product_id = T3.product_id WHERE T3.category = 'Beauty' AND T2.status != 'cancelled' AND strftime('%Y', T2.order_date) = '2024'",
+      "gold_sql": "SELECT SUM(oi.quantity * oi.unit_price)\nFROM order_items oi JOIN products p ON p.product_id = oi.product_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE p.category = 'Beauty' AND o.status <> 'cancelled' AND strftime('%Y', o.order_date) = '2024'",
+      "pred_rows": [
+        {
+          "SUM(T1.quantity * T1.unit_price)": 2845979.35
+        }
+      ],
+      "gold_rows": [
+        {
+          "SUM(oi.quantity * oi.unit_price)": 2845979.35
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 17.23,
+      "input_tokens": 4808,
+      "output_tokens": 887,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x03",
+      "difficulty": "medium",
+      "question": "How many orders were placed through the app in each year?",
+      "correct": true,
+      "answer": "The number of orders placed through the app shows a clear growth trend. In 2024, there were 5,344 orders, which increased to 6,766 orders in 2025. Overall, the app generated a total of 12,110 orders across these two years.",
+      "sql": "SELECT strftime('%Y', order_date) AS order_year, COUNT(order_id) AS total_orders FROM orders WHERE channel = 'app' GROUP BY order_year ORDER BY order_year",
+      "gold_sql": "SELECT strftime('%Y', order_date), COUNT(*) FROM orders WHERE channel = 'app' GROUP BY 1",
+      "pred_rows": [
+        {
+          "order_year": "2024",
+          "total_orders": 5344
+        },
+        {
+          "order_year": "2025",
+          "total_orders": 6766
+        }
+      ],
+      "gold_rows": [
+        {
+          "strftime('%Y', order_date)": "2024",
+          "COUNT(*)": 5344
+        },
+        {
+          "strftime('%Y', order_date)": "2025",
+          "COUNT(*)": 6766
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 14.9,
+      "input_tokens": 4746,
+      "output_tokens": 694,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x04",
+      "difficulty": "medium",
+      "question": "What is the average installment count for credit card payments?",
+      "correct": true,
+      "answer": "The average installment count for credit card payments is **2.18**.\n\nThis suggests that, on average, customers using credit cards spread their payments over slightly more than two installments.",
+      "sql": "SELECT AVG(installments) FROM payments WHERE payment_type = 'Credit Card'",
+      "gold_sql": "SELECT AVG(installments) FROM payments WHERE payment_type = 'Credit Card'",
+      "pred_rows": [
+        {
+          "AVG(installments)": 2.1831543244771057
+        }
+      ],
+      "gold_rows": [
+        {
+          "AVG(installments)": 2.1831543244771057
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 8.48,
+      "input_tokens": 4717,
+      "output_tokens": 419,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x05",
+      "difficulty": "hard",
+      "question": "Which 3 product categories have the highest return rate (share of their orders that were returned)?",
+      "correct": true,
+      "answer": "The three product categories with the highest return rates are **Sports**, **Fashion**, and **Beauty**.\n\nThe **Sports** category has the highest return rate at 3%. Both **Fashion** and **Beauty** follow closely, each with a return rate of 2%.\n\n*(Assumption: The return rate is calculated as the share of orders within a category that have a status of 'returned' compared to all orders in that category.)*",
+      "sql": "SELECT\n    T1.category,\n    CAST(COUNT(DISTINCT CASE WHEN T3.status = 'returned' THEN T3.order_id END) AS REAL) / COUNT(DISTINCT T3.order_id) AS return_rate\nFROM products AS T1\nINNER JOIN order_items AS T2 ON T1.product_id = T2.product_id\nINNER JOIN orders AS T3 ON T2.order_id = T3.order_id\nGROUP BY T1.category\nORDER BY return_rate DESC\nLIMIT 3",
+      "gold_sql": "SELECT p.category,\n       1.0 * COUNT(DISTINCT CASE WHEN o.status = 'returned' THEN o.order_id END) / COUNT(DISTINCT o.order_id) AS r\nFROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id\nGROUP BY p.category ORDER BY r DESC LIMIT 3",
+      "pred_rows": [
+        {
+          "category": "Sports",
+          "return_rate": 0.025227963525835867
+        },
+        {
+          "category": "Fashion",
+          "return_rate": 0.024390243902439025
+        },
+        {
+          "category": "Beauty",
+          "return_rate": 0.024350054924935922
+        }
+      ],
+      "gold_rows": [
+        {
+          "category": "Sports",
+          "r": 0.025227963525835867
+        },
+        {
+          "category": "Fashion",
+          "r": 0.024390243902439025
+        },
+        {
+          "category": "Beauty",
+          "r": 0.024350054924935922
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 30.03,
+      "input_tokens": 4833,
+      "output_tokens": 1554,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x06",
+      "difficulty": "hard",
+      "question": "For each customer segment, what is the average lifetime spend per customer (including customers who never ordered)?",
+      "correct": false,
+      "answer": "The average lifetime spend varies slightly across segments, with **Small Business** customers having the highest average spend at \u20b935,829. The **Consumer** segment follows closely at \u20b934,122, while the **Corporate** segment has the lowest average spend at \u20b934,070.\n\nThis analysis includes all customers, assigning a spend of \u20b90 to those who have not placed an order.",
+      "sql": "WITH CustomerSpend AS (\n    SELECT\n        o.customer_id,\n        SUM(oi.quantity * oi.unit_price) AS total_spend\n    FROM orders o\n    JOIN order_items oi ON o.order_id = oi.order_id\n    GROUP BY o.customer_id\n)\nSELECT\n    c.segment,\n    AVG(COALESCE(cs.total_spend, 0)) AS average_lifetime_spend\nFROM customers c\nLEFT JOIN CustomerSpend cs ON c.customer_id = cs.customer_id\nGROUP BY c.segment",
+      "gold_sql": "WITH s AS (\n  SELECT c.customer_id, c.segment,\n         COALESCE(SUM(CASE WHEN o.status <> 'cancelled' THEN oi.quantity * oi.unit_price END), 0) AS spend\n  FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id\n  LEFT JOIN order_items oi ON oi.order_id = o.order_id\n  GROUP BY c.customer_id)\nSELECT segment, AVG(spend) FROM s GROUP BY segment",
+      "pred_rows": [
+        {
+          "segment": "Consumer",
+          "average_lifetime_spend": 34122.47054850041
+        },
+        {
+          "segment": "Corporate",
+          "average_lifetime_spend": 34070.1737258348
+        },
+        {
+          "segment": "Small Business",
+          "average_lifetime_spend": 35828.84787671233
+        }
+      ],
+      "gold_rows": [
+        {
+          "segment": "Consumer",
+          "AVG(spend)": 32427.297149419075
+        },
+        {
+          "segment": "Corporate",
+          "AVG(spend)": 32629.61669595782
+        },
+        {
+          "segment": "Small Business",
+          "AVG(spend)": 34462.252534246574
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 32.13,
+      "input_tokens": 4896,
+      "output_tokens": 1650,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x07",
+      "difficulty": "hard",
+      "question": "What percentage of orders in Gurgaon were cancelled?",
+      "correct": true,
+      "answer": "Approximately 4.41% of orders placed by customers in Gurugram were cancelled.",
+      "sql": "SELECT\n    CAST(SUM(CASE WHEN T2.status = 'cancelled' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.order_id)\nFROM customers AS T1\nINNER JOIN orders AS T2\n  ON T1.customer_id = T2.customer_id\nWHERE\n  T1.city = 'Gurugram'",
+      "gold_sql": "SELECT 100.0 * AVG(o.status = 'cancelled') FROM orders o\nJOIN customers c ON c.customer_id = o.customer_id WHERE c.city = 'Gurugram'",
+      "pred_rows": [
+        {
+          "CAST(SUM(CASE WHEN T2.status = 'cancelled' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.order_id)": 4.412864622288706
+        }
+      ],
+      "gold_rows": [
+        {
+          "100.0 * AVG(o.status = 'cancelled')": 4.412864622288707
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 12.35,
+      "input_tokens": 5044,
+      "output_tokens": 627,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x08",
+      "difficulty": "hard",
+      "question": "What is the average delivery time in days for delivered orders placed in October and November 2025?",
+      "correct": true,
+      "answer": "The average delivery time for delivered orders placed in October and November 2025 was approximately **6.37 days**.\n\nThis calculation is based on the difference between the `delivered_date` and the `order_date` for all orders that were successfully delivered within the specified period.",
+      "sql": "SELECT AVG(julianday(delivered_date) - julianday(order_date)) FROM orders WHERE status = 'delivered' AND delivered_date IS NOT NULL AND order_date BETWEEN '2025-10-01' AND '2025-11-30'",
+      "gold_sql": "SELECT AVG(julianday(delivered_date) - julianday(order_date)) FROM orders\nWHERE status = 'delivered' AND delivered_date IS NOT NULL\n  AND strftime('%Y-%m', order_date) IN ('2025-10', '2025-11')",
+      "pred_rows": [
+        {
+          "AVG(julianday(delivered_date) - julianday(order_date))": 6.365278628291488
+        }
+      ],
+      "gold_rows": [
+        {
+          "AVG(julianday(delivered_date) - julianday(order_date))": 6.365278628291488
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 14.49,
+      "input_tokens": 3048,
+      "output_tokens": 755,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x09",
+      "difficulty": "hard",
+      "question": "Which state had the highest revenue growth percentage from 2024 to 2025?",
+      "correct": false,
+      "answer": "Manipur recorded the highest revenue growth percentage from 2024 to 2025, achieving a growth of 67.29%. The revenue increased from \u20b95.67 lakh in 2024 to \u20b99.49 lakh in 2025.",
+      "sql": "WITH Revenue2024 AS (\n    SELECT\n        c.state,\n        SUM(oi.quantity * oi.unit_price) AS revenue_2024\n    FROM customers c\n    JOIN orders o ON c.customer_id = o.customer_id\n    JOIN order_items oi ON o.order_id = oi.order_id\n    WHERE\n        strftime('%Y', o.order_date) = '2024' AND o.status != 'cancelled'\n    GROUP BY\n        c.state\n),\nRevenue2025 AS (\n    SELECT\n        c.state,\n        SUM(oi.quantity * oi.unit_price) AS revenue_2025\n    FROM customers c\n    JOIN orders o ON c.customer_id = o.customer_id\n    JOIN order_items oi ON o.order_id = oi.order_id\n    WHERE\n        strftime('%Y', o.order_date) = '2025' AND o.status != 'cancelled'\n    GROUP BY\n        c.state\n)\nSELECT\n    COALESCE(r24.state, r25.state) AS state,\n    r24.revenue_2024,\n    r25.revenue_2025,\n    CASE\n        WHEN r24.revenue_2024 = 0 THEN\n            CASE WHEN r25.revenue_2025 > 0 THEN 100.00 ELSE 0.00 END -- Infinite growth if 0 to >0\n        WHEN r24.revenue_2024 > 0 THEN\n            ((r25.revenue_2025 - r24.revenue_2024) * 1.0 / r24.revenue_2024) * 100\n        ELSE 0.00\n    END AS growth_percentage\nFROM Revenue2024 r24\nFULL JOIN Revenue2025 r25 ON r24.state = r25.state\nWHERE\n    r24.revenue_2024 IS NOT NULL OR r25.revenue_2025 IS NOT NULL\nORDER BY\n    growth_percentage DESC",
+      "gold_sql": "WITH r AS (\n  SELECT c.state,\n         SUM(CASE WHEN strftime('%Y', o.order_date) = '2024' THEN oi.quantity * oi.unit_price END) AS y24,\n         SUM(CASE WHEN strftime('%Y', o.order_date) = '2025' THEN oi.quantity * oi.unit_price END) AS y25\n  FROM orders o JOIN customers c ON c.customer_id = o.customer_id\n  JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.status <> 'cancelled' GROUP BY c.state)\nSELECT state, 100.0 * (y25 / y24 - 1) AS g FROM r ORDER BY g DESC LIMIT 1",
+      "pred_rows": [
+        {
+          "state": "Manipur",
+          "revenue_2024": 567396.4,
+          "revenue_2025": 949187.85,
+          "growth_percentage": 67.28831025364276
+        },
+        {
+          "state": "Tamil Nadu",
+          "revenue_2024": 4004464.25,
+          "revenue_2025": 6601817.95,
+          "growth_percentage": 64.86145306453916
+        },
+        {
+          "state": "Telangana",
+          "revenue_2024": 3949185.35,
+          "revenue_2025": 6159183.15,
+          "growth_percentage": 55.96085278701848
+        },
+        {
+          "state": "Rajasthan",
+          "revenue_2024": 2435248.0,
+          "revenue_2025": 3658592.85,
+          "growth_percentage": 50.234918579134444
+        },
+        {
+          "state": "Kerala",
+          "revenue_2024": 1864584.2,
+          "revenue_2025": 2598993.7,
+          "growth_percentage": 39.38730683226857
+        },
+        {
+          "state": "Gujarat",
+          "revenue_2024": 6976178.4,
+          "revenue_2025": 8733422.55,
+          "growth_percentage": 25.18920889408448
+        },
+        {
+          "state": "Haryana",
+          "revenue_2024": 4467169.1,
+          "revenue_2025": 5562832.05,
+          "growth_percentage": 24.527008614919016
+        },
+        {
+          "state": "Delhi",
+          "revenue_2024": 8408896.8,
+          "revenue_2025": 10431832.85,
+          "growth_percentage": 24.05709212652008
+        },
+        {
+          "state": "Jammu and Kashmir",
+          "revenue_2024": 1101382.2,
+          "revenue_2025": 1357389.6,
+          "growth_percentage": 23.244192615424524
+        },
+        {
+          "state": "West Bengal",
+          "revenue_2024": 3666338.0,
+          "revenue_2025": 4370483.65,
+          "growth_percentage": 19.205693801280745
+        },
+        {
+          "state": "Maharashtra",
+          "revenue_2024": 15940296.05,
+          "revenue_2025": 18785889.8,
+          "growth_percentage": 17.85157403020755
+        },
+        {
+          "state": "Karnataka",
+          "revenue_2024": 7710465.85,
+          "revenue_2025": 9001365.75,
+          "growth_percentage": 16.742177776456924
+        },
+        {
+          "state": "Odisha",
+          "revenue_2024": 1865650.1,
+          "revenue_2025": 2016853.4,
+          "growth_percentage": 8.104590458843264
+        },
+        {
+          "state": "Uttar Pradesh",
+          "revenue_2024": 3265281.15,
+          "revenue_2025": 3499148.5,
+          "growth_percentage": 7.162242369236722
+        },
+        {
+          "state": "Bihar",
+          "revenue_2024": 2531261.05,
+          "revenue_2025": 2706444.85,
+          "growth_percentage": 6.920811269149829
+        },
+        {
+          "state": "Punjab",
+          "revenue_2024": 1848347.75,
+          "revenue_2025": 1975790.6,
+          "growth_percentage": 6.894960647962489
+        },
+        {
+          "state": "Assam",
+          "revenue_2024": 1549679.1,
+          "revenue_2025": 1617992.8,
+          "growth_percentage": 4.408248133436139
+        },
+        {
+          "state": "Meghalaya",
+          "revenue_2024": 924614.05,
+          "revenue_2025": 633463.3,
+          "growth_percentage": -31.488895285551845
+        }
+      ],
+      "gold_rows": [
+        {
+          "state": "Manipur",
+          "g": 67.28831025364276
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 30.74,
+      "input_tokens": 5974,
+      "output_tokens": 1579,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "x10",
+      "difficulty": "hard",
+      "question": "What is the average review score of orders that contained at least one Electronics product?",
+      "correct": true,
+      "answer": "The average review score for orders that contained at least one Electronics product is **4.02 out of 5**.\n\nThis indicates a generally positive reception for products in the Electronics category among our customers.",
+      "sql": "SELECT AVG(T1.score) FROM reviews AS T1 INNER JOIN (SELECT DISTINCT T2.order_id FROM order_items AS T2 INNER JOIN products AS T3 ON T2.product_id = T3.product_id WHERE T3.category = 'Electronics') AS T4 ON T1.order_id = T4.order_id",
+      "gold_sql": "SELECT AVG(r.score) FROM reviews r\nWHERE r.order_id IN (SELECT oi.order_id FROM order_items oi\n                     JOIN products p ON p.product_id = oi.product_id WHERE p.category = 'Electronics')",
+      "pred_rows": [
+        {
+          "AVG(T1.score)": 4.017710309930424
+        }
+      ],
+      "gold_rows": [
+        {
+          "AVG(r.score)": 4.017710309930424
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 13.62,
+      "input_tokens": 3028,
+      "output_tokens": 692,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    }
+  ]
+}

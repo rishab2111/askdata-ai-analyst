@@ -1,0 +1,1932 @@
+{
+  "label": "g-v3-run2",
+  "model": "ollama/gemma4:e4b \u00b7 prompt v3 (re-graded)",
+  "summary": {
+    "n": 40,
+    "accuracy_pct": 82.5,
+    "by_difficulty": {
+      "easy": 100.0,
+      "medium": 93.3,
+      "hard": 60.0
+    },
+    "median_latency_s": 11.6,
+    "p90_latency_s": 24.8,
+    "avg_tool_calls": 1.55,
+    "recovered_from_sql_error": 1,
+    "avg_tokens": 5108,
+    "total_cost_usd": 0.0,
+    "agent_errors": 0
+  },
+  "results": [
+    {
+      "id": "e01",
+      "difficulty": "easy",
+      "question": "How many customers do we have?",
+      "correct": true,
+      "answer": "We currently have **5,000** customers in our database.",
+      "sql": "SELECT COUNT(customer_id) FROM customers",
+      "gold_sql": "SELECT COUNT(*) FROM customers",
+      "pred_rows": [
+        {
+          "COUNT(customer_id)": 5000
+        }
+      ],
+      "gold_rows": [
+        {
+          "COUNT(*)": 5000
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 3.44,
+      "input_tokens": 3239,
+      "output_tokens": 133,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e02",
+      "difficulty": "easy",
+      "question": "How many orders were placed in 2025?",
+      "correct": true,
+      "answer": "A total of 12,268 orders were placed in 2025.",
+      "sql": "SELECT COUNT(order_id) FROM orders WHERE strftime('%Y', order_date) = '2025'",
+      "gold_sql": "SELECT COUNT(*) FROM orders WHERE strftime('%Y', order_date) = '2025'",
+      "pred_rows": [
+        {
+          "COUNT(order_id)": 12268
+        }
+      ],
+      "gold_rows": [
+        {
+          "COUNT(*)": 12268
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 6.34,
+      "input_tokens": 3267,
+      "output_tokens": 312,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e03",
+      "difficulty": "easy",
+      "question": "How many products are there in each category?",
+      "correct": true,
+      "answer": "There are 30 products listed in each of the eight categories: Beauty, Books, Electronics, Fashion, Grocery, Home & Kitchen, Sports, and Toys. This indicates a balanced inventory distribution across all major product lines.",
+      "sql": "SELECT category, COUNT(product_id) AS product_count FROM products GROUP BY category",
+      "gold_sql": "SELECT category, COUNT(*) FROM products GROUP BY category",
+      "pred_rows": [
+        {
+          "category": "Beauty",
+          "product_count": 30
+        },
+        {
+          "category": "Books",
+          "product_count": 30
+        },
+        {
+          "category": "Electronics",
+          "product_count": 30
+        },
+        {
+          "category": "Fashion",
+          "product_count": 30
+        },
+        {
+          "category": "Grocery",
+          "product_count": 30
+        },
+        {
+          "category": "Home & Kitchen",
+          "product_count": 30
+        },
+        {
+          "category": "Sports",
+          "product_count": 30
+        },
+        {
+          "category": "Toys",
+          "product_count": 30
+        }
+      ],
+      "gold_rows": [
+        {
+          "category": "Beauty",
+          "COUNT(*)": 30
+        },
+        {
+          "category": "Books",
+          "COUNT(*)": 30
+        },
+        {
+          "category": "Electronics",
+          "COUNT(*)": 30
+        },
+        {
+          "category": "Fashion",
+          "COUNT(*)": 30
+        },
+        {
+          "category": "Grocery",
+          "COUNT(*)": 30
+        },
+        {
+          "category": "Home & Kitchen",
+          "COUNT(*)": 30
+        },
+        {
+          "category": "Sports",
+          "COUNT(*)": 30
+        },
+        {
+          "category": "Toys",
+          "COUNT(*)": 30
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 9.35,
+      "input_tokens": 5132,
+      "output_tokens": 403,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e04",
+      "difficulty": "easy",
+      "question": "What is the average review score?",
+      "correct": true,
+      "answer": "The average review score across all orders is **3.98 out of 5**.",
+      "sql": "SELECT AVG(score) FROM reviews",
+      "gold_sql": "SELECT AVG(score) FROM reviews",
+      "pred_rows": [
+        {
+          "AVG(score)": 3.9823599523241953
+        }
+      ],
+      "gold_rows": [
+        {
+          "AVG(score)": 3.9823599523241953
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 3.8,
+      "input_tokens": 3232,
+      "output_tokens": 177,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e05",
+      "difficulty": "easy",
+      "question": "How many orders are there in each status?",
+      "correct": true,
+      "answer": "There are a total of 22,000 orders across the four statuses. The vast majority of orders (19,707) are currently marked as 'delivered', followed by 650 'shipped' orders. Only 1,104 orders have been cancelled, and 539 orders have been returned.",
+      "sql": "SELECT status, COUNT(order_id) AS order_count FROM orders GROUP BY status",
+      "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status",
+      "pred_rows": [
+        {
+          "status": "cancelled",
+          "order_count": 1104
+        },
+        {
+          "status": "delivered",
+          "order_count": 19707
+        },
+        {
+          "status": "returned",
+          "order_count": 539
+        },
+        {
+          "status": "shipped",
+          "order_count": 650
+        }
+      ],
+      "gold_rows": [
+        {
+          "status": "cancelled",
+          "COUNT(*)": 1104
+        },
+        {
+          "status": "delivered",
+          "COUNT(*)": 19707
+        },
+        {
+          "status": "returned",
+          "COUNT(*)": 539
+        },
+        {
+          "status": "shipped",
+          "COUNT(*)": 650
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 8.95,
+      "input_tokens": 5112,
+      "output_tokens": 430,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e06",
+      "difficulty": "easy",
+      "question": "How many customers came from each acquisition channel?",
+      "correct": true,
+      "answer": "The total number of customers across all channels is 5,000. The **organic** channel is the largest source of customers, bringing in 1,757 users.\n\nHere is the breakdown of customers by acquisition channel:\n*   **organic:** 1,757 customers\n*   **paid\\_ads:** 1,234 customers\n*   **social:** 952 customers\n*   **referral:** 577 customers\n*   **email:** 480 customers\n\nThis suggests that while paid advertising and social media are significant sources, organic growth remains the most dominant channel for customer acquisition.",
+      "sql": "SELECT acquisition_channel, COUNT(customer_id) AS customer_count FROM customers GROUP BY acquisition_channel",
+      "gold_sql": "SELECT acquisition_channel, COUNT(*) FROM customers GROUP BY acquisition_channel",
+      "pred_rows": [
+        {
+          "acquisition_channel": "email",
+          "customer_count": 480
+        },
+        {
+          "acquisition_channel": "organic",
+          "customer_count": 1757
+        },
+        {
+          "acquisition_channel": "paid_ads",
+          "customer_count": 1234
+        },
+        {
+          "acquisition_channel": "referral",
+          "customer_count": 577
+        },
+        {
+          "acquisition_channel": "social",
+          "customer_count": 952
+        }
+      ],
+      "gold_rows": [
+        {
+          "acquisition_channel": "email",
+          "COUNT(*)": 480
+        },
+        {
+          "acquisition_channel": "organic",
+          "COUNT(*)": 1757
+        },
+        {
+          "acquisition_channel": "paid_ads",
+          "COUNT(*)": 1234
+        },
+        {
+          "acquisition_channel": "referral",
+          "COUNT(*)": 577
+        },
+        {
+          "acquisition_channel": "social",
+          "COUNT(*)": 952
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 11.85,
+      "input_tokens": 5139,
+      "output_tokens": 591,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e07",
+      "difficulty": "easy",
+      "question": "What is the most expensive product and its price?",
+      "correct": true,
+      "answer": "The most expensive product is **Max Earbuds**, priced at \u20b954,659.",
+      "sql": "SELECT product_name, price FROM products ORDER BY price DESC LIMIT 1",
+      "gold_sql": "SELECT product_name, price FROM products ORDER BY price DESC LIMIT 1",
+      "pred_rows": [
+        {
+          "product_name": "Max Earbuds",
+          "price": 54659.0
+        }
+      ],
+      "gold_rows": [
+        {
+          "product_name": "Max Earbuds",
+          "price": 54659.0
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 4.74,
+      "input_tokens": 3254,
+      "output_tokens": 226,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e08",
+      "difficulty": "easy",
+      "question": "How many payments were made with UPI?",
+      "correct": true,
+      "answer": "A total of 9,373 payments were made using UPI.",
+      "sql": "SELECT COUNT(payment_id) FROM payments WHERE payment_type = 'UPI'",
+      "gold_sql": "SELECT COUNT(*) FROM payments WHERE payment_type = 'UPI'",
+      "pred_rows": [
+        {
+          "COUNT(payment_id)": 9373
+        }
+      ],
+      "gold_rows": [
+        {
+          "COUNT(*)": 9373
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 4.6,
+      "input_tokens": 3248,
+      "output_tokens": 219,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e09",
+      "difficulty": "easy",
+      "question": "How many customers are in the Corporate segment?",
+      "correct": true,
+      "answer": "There are 569 customers in the Corporate segment.",
+      "sql": "SELECT COUNT(customer_id) FROM customers WHERE segment = 'Corporate'",
+      "gold_sql": "SELECT COUNT(*) FROM customers WHERE segment = 'Corporate'",
+      "pred_rows": [
+        {
+          "COUNT(customer_id)": 569
+        }
+      ],
+      "gold_rows": [
+        {
+          "COUNT(*)": 569
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 4.68,
+      "input_tokens": 3245,
+      "output_tokens": 225,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "e10",
+      "difficulty": "easy",
+      "question": "How many reviews gave a score of 1?",
+      "correct": true,
+      "answer": "There were 336 reviews that gave a score of 1.",
+      "sql": "SELECT COUNT(review_id) FROM reviews WHERE score = 1",
+      "gold_sql": "SELECT COUNT(*) FROM reviews WHERE score = 1",
+      "pred_rows": [
+        {
+          "COUNT(review_id)": 336
+        }
+      ],
+      "gold_rows": [
+        {
+          "COUNT(*)": 336
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 3.86,
+      "input_tokens": 3247,
+      "output_tokens": 174,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m01",
+      "difficulty": "medium",
+      "question": "What is total revenue per year?",
+      "correct": true,
+      "answer": "The total revenue has shown a positive growth trend over the last two years. In 2024, the total revenue was \u20b97.31 crore, which grew to \u20b99.07 crore in 2025.\n\n*Assumption: This calculation only includes revenue from orders that were not cancelled.*",
+      "sql": "SELECT STRFTIME('%Y', T1.order_date) AS order_year, SUM(T2.quantity * T2.unit_price) AS total_revenue FROM orders AS T1 INNER JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.status != 'cancelled' GROUP BY order_year ORDER BY order_year",
+      "gold_sql": "SELECT strftime('%Y', o.order_date) AS year, SUM(oi.quantity * oi.unit_price)\nFROM orders o JOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status <> 'cancelled' GROUP BY year",
+      "pred_rows": [
+        {
+          "order_year": "2024",
+          "total_revenue": 73076437.8
+        },
+        {
+          "order_year": "2025",
+          "total_revenue": 90660685.2
+        }
+      ],
+      "gold_rows": [
+        {
+          "year": "2024",
+          "SUM(oi.quantity * oi.unit_price)": 73076437.8
+        },
+        {
+          "year": "2025",
+          "SUM(oi.quantity * oi.unit_price)": 90660685.2
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 12.62,
+      "input_tokens": 5252,
+      "output_tokens": 626,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m02",
+      "difficulty": "medium",
+      "question": "What is the revenue for each product category?",
+      "correct": true,
+      "answer": "The total revenue across all product categories is \u20b92.63 crore. The **Electronics** category is the clear leader, generating \u20b984.00 lakh, followed by **Home & Kitchen** at \u20b924.00 lakh and **Fashion** at \u20b923.50 lakh.\n\n*Assumption: This calculation only includes revenue from orders that were not cancelled.*",
+      "sql": "SELECT\n    T3.category,\n    SUM(T1.quantity * T1.unit_price) AS total_revenue\nFROM\n    order_items AS T1\nINNER JOIN\n    orders AS T2 ON T1.order_id = T2.order_id\nINNER JOIN\n    products AS T3 ON T1.product_id = T3.product_id\nWHERE\n    T2.status != 'cancelled'\nGROUP BY\n    T3.category",
+      "gold_sql": "SELECT p.category, SUM(oi.quantity * oi.unit_price)\nFROM order_items oi JOIN products p ON p.product_id = oi.product_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status <> 'cancelled' GROUP BY p.category",
+      "pred_rows": [
+        {
+          "category": "Beauty",
+          "total_revenue": 6519974.55
+        },
+        {
+          "category": "Books",
+          "total_revenue": 2926829.8
+        },
+        {
+          "category": "Electronics",
+          "total_revenue": 83994239.8
+        },
+        {
+          "category": "Fashion",
+          "total_revenue": 23505413.55
+        },
+        {
+          "category": "Grocery",
+          "total_revenue": 1452369.6
+        },
+        {
+          "category": "Home & Kitchen",
+          "total_revenue": 23951471.5
+        },
+        {
+          "category": "Sports",
+          "total_revenue": 15325807.0
+        },
+        {
+          "category": "Toys",
+          "total_revenue": 6061017.2
+        }
+      ],
+      "gold_rows": [
+        {
+          "category": "Beauty",
+          "SUM(oi.quantity * oi.unit_price)": 6519974.55
+        },
+        {
+          "category": "Books",
+          "SUM(oi.quantity * oi.unit_price)": 2926829.8
+        },
+        {
+          "category": "Electronics",
+          "SUM(oi.quantity * oi.unit_price)": 83994239.8
+        },
+        {
+          "category": "Fashion",
+          "SUM(oi.quantity * oi.unit_price)": 23505413.55
+        },
+        {
+          "category": "Grocery",
+          "SUM(oi.quantity * oi.unit_price)": 1452369.6
+        },
+        {
+          "category": "Home & Kitchen",
+          "SUM(oi.quantity * oi.unit_price)": 23951471.5
+        },
+        {
+          "category": "Sports",
+          "SUM(oi.quantity * oi.unit_price)": 15325807.0
+        },
+        {
+          "category": "Toys",
+          "SUM(oi.quantity * oi.unit_price)": 6061017.2
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 15.51,
+      "input_tokens": 5403,
+      "output_tokens": 779,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m03",
+      "difficulty": "medium",
+      "question": "What are the top 5 products by revenue?",
+      "correct": false,
+      "answer": "The top 5 products by revenue are:\n\n1.  **Max Earbuds:** \u20b91.05 crore\n2.  **Royal Speaker:** \u20b998.18 lakh\n3.  **Ultra Smartwatch:** \u20b966.59 lakh\n4.  **Max Speaker:** \u20b964.03 lakh\n5.  **Urban Phone:** \u20b961.81 lakh\n\nCollectively, these top 5 products generated a total revenue of \u20b93.96 crore. The Max Earbuds are the clear leader, contributing \u20b91.05 crore.",
+      "sql": "SELECT\n  T2.product_name,\n  SUM(T1.quantity * T1.unit_price) AS total_revenue\nFROM order_items AS T1\nINNER JOIN products AS T2\n  ON T1.product_id = T2.product_id\nGROUP BY\n  T2.product_id,\n  T2.product_name\nORDER BY\n  total_revenue DESC\nLIMIT 5",
+      "gold_sql": "SELECT p.product_name, SUM(oi.quantity * oi.unit_price) AS revenue\nFROM order_items oi JOIN products p ON p.product_id = oi.product_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status <> 'cancelled' GROUP BY p.product_id ORDER BY revenue DESC LIMIT 5",
+      "pred_rows": [
+        {
+          "product_name": "Max Earbuds",
+          "total_revenue": 10532789.3
+        },
+        {
+          "product_name": "Royal Speaker",
+          "total_revenue": 9818078.05
+        },
+        {
+          "product_name": "Ultra Smartwatch",
+          "total_revenue": 6658748.55
+        },
+        {
+          "product_name": "Max Speaker",
+          "total_revenue": 6403104.55
+        },
+        {
+          "product_name": "Urban Phone",
+          "total_revenue": 6181141.2
+        }
+      ],
+      "gold_rows": [
+        {
+          "product_name": "Max Earbuds",
+          "revenue": 10068187.8
+        },
+        {
+          "product_name": "Royal Speaker",
+          "revenue": 9523184.0
+        },
+        {
+          "product_name": "Ultra Smartwatch",
+          "revenue": 6265103.4
+        },
+        {
+          "product_name": "Max Speaker",
+          "revenue": 6157159.75
+        },
+        {
+          "product_name": "Urban Phone",
+          "revenue": 5963216.35
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 10.41,
+      "input_tokens": 3430,
+      "output_tokens": 517,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m04",
+      "difficulty": "medium",
+      "question": "How many customers are there in each region?",
+      "correct": true,
+      "answer": "There are a total of 5,000 customers across all regions. The North region has the largest customer base with 1,513 customers, followed closely by the West region with 1,430 customers. The South region accounts for 1,360 customers, while the East and North-East regions have 518 and 179 customers, respectively.",
+      "sql": "SELECT region, COUNT(customer_id) AS customer_count FROM customers GROUP BY region",
+      "gold_sql": "SELECT region, COUNT(*) FROM customers GROUP BY region",
+      "pred_rows": [
+        {
+          "region": "East",
+          "customer_count": 518
+        },
+        {
+          "region": "North",
+          "customer_count": 1513
+        },
+        {
+          "region": "North-East",
+          "customer_count": 179
+        },
+        {
+          "region": "South",
+          "customer_count": 1360
+        },
+        {
+          "region": "West",
+          "customer_count": 1430
+        }
+      ],
+      "gold_rows": [
+        {
+          "region": "East",
+          "COUNT(*)": 518
+        },
+        {
+          "region": "North",
+          "COUNT(*)": 1513
+        },
+        {
+          "region": "North-East",
+          "COUNT(*)": 179
+        },
+        {
+          "region": "South",
+          "COUNT(*)": 1360
+        },
+        {
+          "region": "West",
+          "COUNT(*)": 1430
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 10.87,
+      "input_tokens": 5128,
+      "output_tokens": 536,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m05",
+      "difficulty": "medium",
+      "question": "What is the average review score for customers in each region?",
+      "correct": true,
+      "answer": "The average review scores are generally high across all regions, with the **South** region leading the pack at an average score of 4.04. The **North-East** region has the lowest average score at 3.51.\n\nThis analysis is based on all reviews linked to orders placed by customers in each region.",
+      "sql": "SELECT\n  T1.region,\n  AVG(T3.score) AS average_review_score\nFROM customers AS T1\nINNER JOIN orders AS T2\n  ON T1.customer_id = T2.customer_id\nINNER JOIN reviews AS T3\n  ON T2.order_id = T3.order_id\nGROUP BY\n  T1.region",
+      "gold_sql": "SELECT c.region, AVG(r.score)\nFROM reviews r JOIN orders o ON o.order_id = r.order_id\nJOIN customers c ON c.customer_id = o.customer_id GROUP BY c.region",
+      "pred_rows": [
+        {
+          "region": "East",
+          "average_review_score": 3.8813803019410495
+        },
+        {
+          "region": "North",
+          "average_review_score": 3.9916599408124833
+        },
+        {
+          "region": "North-East",
+          "average_review_score": 3.5064655172413794
+        },
+        {
+          "region": "South",
+          "average_review_score": 4.038239074550129
+        },
+        {
+          "region": "West",
+          "average_review_score": 4.021532940271725
+        }
+      ],
+      "gold_rows": [
+        {
+          "region": "East",
+          "AVG(r.score)": 3.8813803019410495
+        },
+        {
+          "region": "North",
+          "AVG(r.score)": 3.9916599408124833
+        },
+        {
+          "region": "North-East",
+          "AVG(r.score)": 3.5064655172413794
+        },
+        {
+          "region": "South",
+          "AVG(r.score)": 4.038239074550129
+        },
+        {
+          "region": "West",
+          "AVG(r.score)": 4.021532940271725
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 17.21,
+      "input_tokens": 5230,
+      "output_tokens": 883,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m06",
+      "difficulty": "medium",
+      "question": "What is the total amount paid with each payment type?",
+      "correct": true,
+      "answer": "The total payment amount across all payment types is \u20b916.37 crore.\n\n**UPI** is the dominant payment method, accounting for \u20b97.41 crore of the total revenue. This is followed by **Credit Card** at \u20b92.73 crore, and **Cash on Delivery** at \u20b92.35 crore. The remaining methods\u2014Debit Card, Wallet, and Net Banking\u2014contribute significantly but less than the top three.\n\nThis suggests that while UPI is the primary source of funds, optimizing the user experience for credit card and COD payments could capture additional revenue.",
+      "sql": "SELECT payment_type, SUM(amount) AS total_amount FROM payments GROUP BY payment_type ORDER BY total_amount DESC",
+      "gold_sql": "SELECT payment_type, SUM(amount) FROM payments GROUP BY payment_type",
+      "pred_rows": [
+        {
+          "payment_type": "UPI",
+          "total_amount": 74129591.95
+        },
+        {
+          "payment_type": "Credit Card",
+          "total_amount": 27330630.45
+        },
+        {
+          "payment_type": "Cash on Delivery",
+          "total_amount": 23482847.9
+        },
+        {
+          "payment_type": "Debit Card",
+          "total_amount": 18763069.8
+        },
+        {
+          "payment_type": "Wallet",
+          "total_amount": 11846478.95
+        },
+        {
+          "payment_type": "Net Banking",
+          "total_amount": 8184503.95
+        }
+      ],
+      "gold_rows": [
+        {
+          "payment_type": "Cash on Delivery",
+          "SUM(amount)": 23482847.9
+        },
+        {
+          "payment_type": "Credit Card",
+          "SUM(amount)": 27330630.45
+        },
+        {
+          "payment_type": "Debit Card",
+          "SUM(amount)": 18763069.8
+        },
+        {
+          "payment_type": "Net Banking",
+          "SUM(amount)": 8184503.95
+        },
+        {
+          "payment_type": "UPI",
+          "SUM(amount)": 74129591.95
+        },
+        {
+          "payment_type": "Wallet",
+          "SUM(amount)": 11846478.95
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 10.89,
+      "input_tokens": 5220,
+      "output_tokens": 539,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m07",
+      "difficulty": "medium",
+      "question": "Which 5 cities have the most customers?",
+      "correct": true,
+      "answer": "Based on the customer data, the top 5 cities with the most customers are:\n\n1. **Mumbai** with 573 customers.\n2. **Delhi** with 558 customers.\n3. **Bengaluru** with 506 customers.\n4. **Hyderabad** with 365 customers.\n5. **Chennai** with 356 customers.\n\nMumbai leads significantly, having more customers than the next closest city, Chennai.",
+      "sql": "SELECT city, COUNT(customer_id) AS customer_count FROM customers GROUP BY city ORDER BY customer_count DESC LIMIT 5",
+      "gold_sql": "SELECT city, COUNT(*) AS n FROM customers GROUP BY city ORDER BY n DESC LIMIT 5",
+      "pred_rows": [
+        {
+          "city": "Mumbai",
+          "customer_count": 573
+        },
+        {
+          "city": "Delhi",
+          "customer_count": 558
+        },
+        {
+          "city": "Bengaluru",
+          "customer_count": 506
+        },
+        {
+          "city": "Hyderabad",
+          "customer_count": 365
+        },
+        {
+          "city": "Chennai",
+          "customer_count": 356
+        }
+      ],
+      "gold_rows": [
+        {
+          "city": "Mumbai",
+          "n": 573
+        },
+        {
+          "city": "Delhi",
+          "n": 558
+        },
+        {
+          "city": "Bengaluru",
+          "n": 506
+        },
+        {
+          "city": "Hyderabad",
+          "n": 365
+        },
+        {
+          "city": "Chennai",
+          "n": 356
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 8.03,
+      "input_tokens": 3324,
+      "output_tokens": 404,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m08",
+      "difficulty": "medium",
+      "question": "What is the gross profit for each category?",
+      "correct": true,
+      "answer": "The total gross profit across all categories is \u20b92.68 crore.\n\nThe **Fashion** category is the largest contributor, generating a gross profit of \u20b993.77 lakh. Following this, Home & Kitchen and Sports are also significant contributors. Conversely, the Grocery category recorded the lowest gross profit at \u20b971,994.\n\n*(The bar chart above visually compares the gross profit across all product categories.)*",
+      "sql": "SELECT\n        T2.category,\n        SUM(T1.quantity * (T1.unit_price - T2.cost)) AS gross_profit\n    FROM order_items AS T1\n    INNER JOIN products AS T2\n        ON T1.product_id = T2.product_id\n    INNER JOIN orders AS T3\n        ON T1.order_id = T3.order_id\n    WHERE\n        T3.status != 'cancelled'\n    GROUP BY\n        T2.category",
+      "gold_sql": "SELECT p.category, SUM(oi.quantity * (oi.unit_price - p.cost))\nFROM order_items oi JOIN products p ON p.product_id = oi.product_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status <> 'cancelled' GROUP BY p.category",
+      "pred_rows": [
+        {
+          "category": "Beauty",
+          "gross_profit": 2953822.15
+        },
+        {
+          "category": "Books",
+          "gross_profit": 664730.91
+        },
+        {
+          "category": "Electronics",
+          "gross_profit": 1978129.2399999993
+        },
+        {
+          "category": "Fashion",
+          "gross_profit": 9377229.68
+        },
+        {
+          "category": "Grocery",
+          "gross_profit": 71993.76000000001
+        },
+        {
+          "category": "Home & Kitchen",
+          "gross_profit": 6157989.99
+        },
+        {
+          "category": "Sports",
+          "gross_profit": 3461254.73
+        },
+        {
+          "category": "Toys",
+          "gross_profit": 2099201.4499999997
+        }
+      ],
+      "gold_rows": [
+        {
+          "category": "Beauty",
+          "SUM(oi.quantity * (oi.unit_price - p.cost))": 2953822.15
+        },
+        {
+          "category": "Books",
+          "SUM(oi.quantity * (oi.unit_price - p.cost))": 664730.91
+        },
+        {
+          "category": "Electronics",
+          "SUM(oi.quantity * (oi.unit_price - p.cost))": 1978129.2399999993
+        },
+        {
+          "category": "Fashion",
+          "SUM(oi.quantity * (oi.unit_price - p.cost))": 9377229.68
+        },
+        {
+          "category": "Grocery",
+          "SUM(oi.quantity * (oi.unit_price - p.cost))": 71993.76000000001
+        },
+        {
+          "category": "Home & Kitchen",
+          "SUM(oi.quantity * (oi.unit_price - p.cost))": 6157989.99
+        },
+        {
+          "category": "Sports",
+          "SUM(oi.quantity * (oi.unit_price - p.cost))": 3461254.73
+        },
+        {
+          "category": "Toys",
+          "SUM(oi.quantity * (oi.unit_price - p.cost))": 2099201.4499999997
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 19.34,
+      "input_tokens": 5429,
+      "output_tokens": 989,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m09",
+      "difficulty": "medium",
+      "question": "How many orders were placed through each channel (app, web, mweb)?",
+      "correct": true,
+      "answer": "The company received a total of 22,000 orders across the three digital channels. The **app** channel was the dominant source, accounting for 12,110 orders, followed by **web** with 6,622 orders, and **mweb** with 3,268 orders.\n\n(A bar chart visualizing the order count by channel has been generated.)",
+      "sql": "SELECT channel, COUNT(order_id) AS order_count FROM orders GROUP BY channel",
+      "gold_sql": "SELECT channel, COUNT(*) FROM orders GROUP BY channel",
+      "pred_rows": [
+        {
+          "channel": "app",
+          "order_count": 12110
+        },
+        {
+          "channel": "mweb",
+          "order_count": 3268
+        },
+        {
+          "channel": "web",
+          "order_count": 6622
+        }
+      ],
+      "gold_rows": [
+        {
+          "channel": "app",
+          "COUNT(*)": 12110
+        },
+        {
+          "channel": "mweb",
+          "COUNT(*)": 3268
+        },
+        {
+          "channel": "web",
+          "COUNT(*)": 6622
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 11.45,
+      "input_tokens": 5127,
+      "output_tokens": 571,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m10",
+      "difficulty": "medium",
+      "question": "What was the revenue in November 2025?",
+      "correct": true,
+      "answer": "The total revenue generated in November 2025 was \u20b91.33 crore. This calculation includes all sales from orders that were not cancelled.",
+      "sql": "SELECT SUM(T1.quantity * T1.unit_price) FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id WHERE T2.status != 'cancelled' AND strftime('%Y-%m', T2.order_date) = '2025-11'",
+      "gold_sql": "SELECT SUM(oi.quantity * oi.unit_price)\nFROM orders o JOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_date) = '2025-11'",
+      "pred_rows": [
+        {
+          "SUM(T1.quantity * T1.unit_price)": 13264497.0
+        }
+      ],
+      "gold_rows": [
+        {
+          "SUM(oi.quantity * oi.unit_price)": 13264497.0
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 8.16,
+      "input_tokens": 3333,
+      "output_tokens": 405,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m11",
+      "difficulty": "medium",
+      "question": "What is the average number of days from order to delivery for delivered orders?",
+      "correct": true,
+      "answer": "The average time from order placement to delivery for all successfully delivered orders is **5.4 days**.\n\nThis calculation only includes orders where a specific delivery date was recorded, as per the available tracking data.",
+      "sql": "SELECT AVG(julianday(delivered_date) - julianday(order_date)) AS average_delivery_days\nFROM orders\nWHERE status = 'delivered' AND delivered_date IS NOT NULL",
+      "gold_sql": "SELECT AVG(julianday(delivered_date) - julianday(order_date))\nFROM orders WHERE status = 'delivered' AND delivered_date IS NOT NULL",
+      "pred_rows": [
+        {
+          "average_delivery_days": 5.396942271309506
+        }
+      ],
+      "gold_rows": [
+        {
+          "AVG(julianday(delivered_date) - julianday(order_date))": 5.396942271309506
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 9.1,
+      "input_tokens": 3283,
+      "output_tokens": 454,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m12",
+      "difficulty": "medium",
+      "question": "How many orders were cancelled in each year?",
+      "correct": true,
+      "answer": "The number of cancelled orders increased significantly from 2024 to 2025. In 2024, there were 454 cancelled orders, which rose to 650 in 2025, resulting in a total of 1,104 cancelled orders across these two years.",
+      "sql": "SELECT strftime('%Y', order_date) AS order_year, COUNT(order_id) AS cancelled_orders FROM orders WHERE status = 'cancelled' GROUP BY order_year ORDER BY order_year",
+      "gold_sql": "SELECT strftime('%Y', order_date) AS year, COUNT(*) FROM orders\nWHERE status = 'cancelled' GROUP BY year",
+      "pred_rows": [
+        {
+          "order_year": "2024",
+          "cancelled_orders": 454
+        },
+        {
+          "order_year": "2025",
+          "cancelled_orders": 650
+        }
+      ],
+      "gold_rows": [
+        {
+          "year": "2024",
+          "COUNT(*)": 454
+        },
+        {
+          "year": "2025",
+          "COUNT(*)": 650
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 12.81,
+      "input_tokens": 5152,
+      "output_tokens": 640,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m13",
+      "difficulty": "medium",
+      "question": "What is the monthly revenue for 2025?",
+      "correct": true,
+      "answer": "The total revenue generated in 2025 is \u20b99.07 crore.\n\nThe monthly revenue shows a strong upward trend, peaking in November at \u20b91.33 crore. Revenue remained robust throughout the year, with the lowest month being March (\u20b950.76 lakh). This trend suggests strong consumer spending momentum towards the end of the year.",
+      "sql": "SELECT\n  strftime('%Y-%m', T1.order_date) AS month,\n  SUM(T2.quantity * T2.unit_price) AS monthly_revenue\nFROM orders AS T1\nINNER JOIN order_items AS T2\n  ON T1.order_id = T2.order_id\nWHERE\n  T1.status != 'cancelled' AND strftime('%Y', T1.order_date) = '2025'\nGROUP BY\n  month\nORDER BY\n  month",
+      "gold_sql": "SELECT strftime('%Y-%m', o.order_date) AS month, SUM(oi.quantity * oi.unit_price)\nFROM orders o JOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status <> 'cancelled' AND strftime('%Y', o.order_date) = '2025' GROUP BY month",
+      "pred_rows": [
+        {
+          "month": "2025-01",
+          "monthly_revenue": 6064214.0
+        },
+        {
+          "month": "2025-02",
+          "monthly_revenue": 5613506.35
+        },
+        {
+          "month": "2025-03",
+          "monthly_revenue": 5076335.45
+        },
+        {
+          "month": "2025-04",
+          "monthly_revenue": 6524439.2
+        },
+        {
+          "month": "2025-05",
+          "monthly_revenue": 7460316.3
+        },
+        {
+          "month": "2025-06",
+          "monthly_revenue": 6351798.3
+        },
+        {
+          "month": "2025-07",
+          "monthly_revenue": 6487753.1
+        },
+        {
+          "month": "2025-08",
+          "monthly_revenue": 7954710.1
+        },
+        {
+          "month": "2025-09",
+          "monthly_revenue": 6307286.25
+        },
+        {
+          "month": "2025-10",
+          "monthly_revenue": 11855600.45
+        },
+        {
+          "month": "2025-11",
+          "monthly_revenue": 13264497.0
+        },
+        {
+          "month": "2025-12",
+          "monthly_revenue": 7700228.7
+        }
+      ],
+      "gold_rows": [
+        {
+          "month": "2025-01",
+          "SUM(oi.quantity * oi.unit_price)": 6064214.0
+        },
+        {
+          "month": "2025-02",
+          "SUM(oi.quantity * oi.unit_price)": 5613506.35
+        },
+        {
+          "month": "2025-03",
+          "SUM(oi.quantity * oi.unit_price)": 5076335.45
+        },
+        {
+          "month": "2025-04",
+          "SUM(oi.quantity * oi.unit_price)": 6524439.2
+        },
+        {
+          "month": "2025-05",
+          "SUM(oi.quantity * oi.unit_price)": 7460316.3
+        },
+        {
+          "month": "2025-06",
+          "SUM(oi.quantity * oi.unit_price)": 6351798.3
+        },
+        {
+          "month": "2025-07",
+          "SUM(oi.quantity * oi.unit_price)": 6487753.1
+        },
+        {
+          "month": "2025-08",
+          "SUM(oi.quantity * oi.unit_price)": 7954710.1
+        },
+        {
+          "month": "2025-09",
+          "SUM(oi.quantity * oi.unit_price)": 6307286.25
+        },
+        {
+          "month": "2025-10",
+          "SUM(oi.quantity * oi.unit_price)": 11855600.45
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 14.41,
+      "input_tokens": 5696,
+      "output_tokens": 715,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m14",
+      "difficulty": "medium",
+      "question": "What is the average order value (revenue per non-cancelled order)?",
+      "correct": true,
+      "answer": "The average order value (AOV) for non-cancelled orders is **\u20b97,836**.\n\nThis calculation is based on the total revenue generated from all orders that were not cancelled, divided by the total count of those unique orders.",
+      "sql": "SELECT CAST(SUM(T2.quantity * T2.unit_price) AS REAL) / COUNT(DISTINCT T1.order_id) FROM orders AS T1 INNER JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.status != 'cancelled'",
+      "gold_sql": "SELECT SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT o.order_id)\nFROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled'",
+      "pred_rows": [
+        {
+          "CAST(SUM(T2.quantity * T2.unit_price) AS REAL) / COUNT(DISTINCT T1.order_id)": 7835.811782159265
+        }
+      ],
+      "gold_rows": [
+        {
+          "SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT o.order_id)": 7835.811782159265
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 12.39,
+      "input_tokens": 3365,
+      "output_tokens": 627,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "m15",
+      "difficulty": "medium",
+      "question": "How many units of Electronics products were sold (excluding cancelled orders)?",
+      "correct": true,
+      "answer": "A total of 5,883 units of Electronics products were sold, excluding any orders that were cancelled.",
+      "sql": "SELECT SUM(T1.quantity) FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id INNER JOIN products AS T3 ON T1.product_id = T3.product_id WHERE T3.category = 'Electronics' AND T2.status != 'cancelled'",
+      "gold_sql": "SELECT SUM(oi.quantity) FROM order_items oi\nJOIN products p ON p.product_id = oi.product_id JOIN orders o ON o.order_id = oi.order_id\nWHERE p.category = 'Electronics' AND o.status <> 'cancelled'",
+      "pred_rows": [
+        {
+          "SUM(T1.quantity)": 5883
+        }
+      ],
+      "gold_rows": [
+        {
+          "SUM(oi.quantity)": 5883
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 8.26,
+      "input_tokens": 3316,
+      "output_tokens": 410,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h01",
+      "difficulty": "hard",
+      "question": "Which customers in Bangalore spent the most? Show the top 5.",
+      "correct": false,
+      "answer": "The top 5 customers in Bengaluru who spent the most are:\n\n1.  **Kabir Joshi:** \u20b95.95 lakh\n2.  **Harpreet Mehta:** \u20b94.87 lakh\n3.  **Kavya Singh:** \u20b94.67 lakh\n4.  **Ananya Sharma:** \u20b93.99 lakh\n5.  **Zoya Das:** \u20b93.42 lakh\n\nThese five customers collectively spent \u20b922.91 lakh.",
+      "sql": "SELECT\n  T1.first_name,\n  T1.last_name,\n  SUM(T3.quantity * T3.unit_price) AS total_spent\nFROM customers AS T1\nINNER JOIN orders AS T2\n  ON T1.customer_id = T2.customer_id\nINNER JOIN order_items AS T3\n  ON T2.order_id = T3.order_id\nWHERE\n  T1.city = 'Bengaluru'\nGROUP BY\n  T1.customer_id,\n  T1.first_name,\n  T1.last_name\nORDER BY\n  total_spent DESC\nLIMIT 5",
+      "gold_sql": "SELECT SUM(oi.quantity * oi.unit_price) AS spend\nFROM customers c JOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE c.city = 'Bengaluru' AND o.status <> 'cancelled'\nGROUP BY c.customer_id ORDER BY spend DESC LIMIT 5",
+      "pred_rows": [
+        {
+          "first_name": "Kabir",
+          "last_name": "Joshi",
+          "total_spent": 594778.85
+        },
+        {
+          "first_name": "Harpreet",
+          "last_name": "Mehta",
+          "total_spent": 487357.75
+        },
+        {
+          "first_name": "Kavya",
+          "last_name": "Singh",
+          "total_spent": 467011.1
+        },
+        {
+          "first_name": "Ananya",
+          "last_name": "Sharma",
+          "total_spent": 399475.55
+        },
+        {
+          "first_name": "Zoya",
+          "last_name": "Das",
+          "total_spent": 342268.55
+        }
+      ],
+      "gold_rows": [
+        {
+          "spend": 566519.0
+        },
+        {
+          "spend": 450117.3
+        },
+        {
+          "spend": 438451.9
+        },
+        {
+          "spend": 394587.65
+        },
+        {
+          "spend": 333098.25
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 18.31,
+      "input_tokens": 5611,
+      "output_tokens": 935,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h02",
+      "difficulty": "hard",
+      "question": "What percentage of delivered orders in Assam arrived late?",
+      "correct": true,
+      "answer": "Based on the data, **38.38%** of delivered orders in Assam arrived late.\n\nThis calculation includes only orders that have a recorded delivery date and are marked as 'delivered' in the system.",
+      "sql": "SELECT\n    CAST(SUM(CASE WHEN T1.delivered_date > T1.estimated_delivery_date THEN 1 ELSE 0 END) AS REAL) * 100.0 / COUNT(T1.order_id)\nFROM orders AS T1\nINNER JOIN customers AS T2 ON T1.customer_id = T2.customer_id\nWHERE T2.state = 'Assam'\n  AND T1.status = 'delivered'\n  AND T1.delivered_date IS NOT NULL",
+      "gold_sql": "SELECT 100.0 * AVG(o.delivered_date > o.estimated_delivery_date)\nFROM orders o JOIN customers c ON c.customer_id = o.customer_id\nWHERE c.state = 'Assam' AND o.status = 'delivered' AND o.delivered_date IS NOT NULL",
+      "pred_rows": [
+        {
+          "CAST(SUM(CASE WHEN T1.delivered_date > T1.estimated_delivery_date THEN 1 ELSE 0 END) AS REAL) * 100.0 / COUNT(T1.order_id)": 38.37837837837838
+        }
+      ],
+      "gold_rows": [
+        {
+          "100.0 * AVG(o.delivered_date > o.estimated_delivery_date)": 38.37837837837838
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 25.39,
+      "input_tokens": 5498,
+      "output_tokens": 1345,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h03",
+      "difficulty": "hard",
+      "question": "What is the average review score for late deliveries versus on-time deliveries?",
+      "correct": true,
+      "answer": "The average review score is significantly higher for on-time deliveries compared to late deliveries.\n\nCustomers who receive their orders on time give an average review score of **4.27/5**, while those with late deliveries average a score of **3.27/5**. This suggests that delivery timeliness is a major factor influencing customer satisfaction and reviews.",
+      "sql": "SELECT\n    CASE\n        WHEN T1.delivered_date > T1.estimated_delivery_date THEN 'Late'\n        ELSE 'On-Time'\n    END AS delivery_status,\n    AVG(T2.score) AS average_score\nFROM orders AS T1\nINNER JOIN reviews AS T2\n    ON T1.order_id = T2.order_id\nWHERE\n    T1.delivered_date IS NOT NULL\nGROUP BY\n    delivery_status",
+      "gold_sql": "SELECT AVG(r.score)\nFROM reviews r JOIN orders o ON o.order_id = r.order_id\nWHERE o.delivered_date IS NOT NULL\nGROUP BY o.delivered_date > o.estimated_delivery_date",
+      "pred_rows": [
+        {
+          "delivery_status": "Late",
+          "average_score": 3.2685393258426965
+        },
+        {
+          "delivery_status": "On-Time",
+          "average_score": 4.265623253214086
+        }
+      ],
+      "gold_rows": [
+        {
+          "AVG(r.score)": 4.265623253214086
+        },
+        {
+          "AVG(r.score)": 3.2685393258426965
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 21.41,
+      "input_tokens": 5236,
+      "output_tokens": 1098,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h04",
+      "difficulty": "hard",
+      "question": "What is the average delivery time in days for each region, for orders with status delivered?",
+      "correct": false,
+      "answer": "The average delivery time for delivered orders varies significantly by region.\n\nThe **North-East** region has the longest average delivery time at **0.33 days**, suggesting deliveries are slightly late on average.\n\nIn contrast, all other regions\u2014East (-0.5 days), North (-0.58 days), South (-0.66 days), and West (-0.56 days)\u2014show negative average delivery times. This indicates that, on average, deliveries in these regions are completed *before* the estimated delivery date.\n\nThe **South** region performs the best, with an average delivery time of **-0.66 days**, meaning deliveries are most consistently early compared to the estimated date.\n\n*(Assumption: The calculation uses the difference between the actual delivered date and the estimated delivery date. Negative values indicate early delivery, and positive values indicate late delivery.)*",
+      "sql": "SELECT\n  T2.region,\n  AVG(julianday(T1.delivered_date) - julianday(T1.estimated_delivery_date)) AS average_delivery_days\nFROM orders AS T1\nINNER JOIN customers AS T2\n  ON T1.customer_id = T2.customer_id\nWHERE\n  T1.status = 'delivered' AND T1.delivered_date IS NOT NULL\nGROUP BY\n  T2.region",
+      "gold_sql": "SELECT c.region, AVG(julianday(o.delivered_date) - julianday(o.order_date))\nFROM orders o JOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'delivered' AND o.delivered_date IS NOT NULL GROUP BY c.region",
+      "pred_rows": [
+        {
+          "region": "East",
+          "average_delivery_days": -0.5013901760889713
+        },
+        {
+          "region": "North",
+          "average_delivery_days": -0.5771092669432918
+        },
+        {
+          "region": "North-East",
+          "average_delivery_days": 0.32558139534883723
+        },
+        {
+          "region": "South",
+          "average_delivery_days": -0.6579057154776804
+        },
+        {
+          "region": "West",
+          "average_delivery_days": -0.5632183908045977
+        }
+      ],
+      "gold_rows": [
+        {
+          "region": "East",
+          "AVG(julianday(o.delivered_date) - julianday(o.order_date))": 6.853104726598702
+        },
+        {
+          "region": "North",
+          "AVG(julianday(o.delivered_date) - julianday(o.order_date))": 5.374308437067773
+        },
+        {
+          "region": "North-East",
+          "AVG(julianday(o.delivered_date) - julianday(o.order_date))": 12.060191518467851
+        },
+        {
+          "region": "South",
+          "AVG(julianday(o.delivered_date) - julianday(o.order_date))": 4.553608677513559
+        },
+        {
+          "region": "West",
+          "AVG(julianday(o.delivered_date) - julianday(o.order_date))": 4.766502463054187
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 24.81,
+      "input_tokens": 5288,
+      "output_tokens": 1281,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h05",
+      "difficulty": "hard",
+      "question": "What is the revenue growth percentage from 2024 to 2025?",
+      "correct": true,
+      "answer": "The revenue grew by **24.06%** from 2024 to 2025.\n\nThis growth is based on the total revenue generated from all non-cancelled orders in both years.",
+      "sql": "WITH AnnualRevenue AS (\n    SELECT\n        strftime('%Y', T2.order_date) AS order_year,\n        SUM(T1.quantity * T1.unit_price) AS total_revenue\n    FROM\n        order_items AS T1\n    INNER JOIN\n        orders AS T2 ON T1.order_id = T2.order_id\n    WHERE\n        T2.status != 'cancelled'\n        AND strftime('%Y', T2.order_date) IN ('2024', '2025')\n    GROUP BY\n        order_year\n)\nSELECT\n    (\n        (SUM(CASE WHEN order_year = '2025' THEN total_revenue ELSE 0 END) * 100.0) /\n        NULLIF(SUM(CASE WHEN order_year = '2024' THEN total_revenue ELSE 0 END), 0)\n    ) - 100.0\nFROM\n    AnnualRevenue",
+      "gold_sql": "WITH y AS (\n  SELECT strftime('%Y', o.order_date) AS yr, SUM(oi.quantity * oi.unit_price) AS rev\n  FROM orders o JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.status <> 'cancelled' GROUP BY yr)\nSELECT 100.0 * ((SELECT rev FROM y WHERE yr = '2025') / (SELECT rev FROM y WHERE yr = '2024') - 1)",
+      "pred_rows": [
+        {
+          "(\n        (SUM(CASE WHEN order_year = '2025' THEN total_revenue ELSE 0 END) * 100.0) /\n        NULLIF(SUM(CASE WHEN order_year = '2024' THEN total_revenue ELSE 0 END), 0)\n    ) - 100.0": 24.0628141291255
+        }
+      ],
+      "gold_rows": [
+        {
+          "100.0 * ((SELECT rev FROM y WHERE yr = '2025') / (SELECT rev FROM y WHERE yr = '2024') - 1)": 24.0628141291255
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 1,
+      "llm_calls": 3,
+      "latency_s": 30.77,
+      "input_tokens": 6015,
+      "output_tokens": 1594,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h06",
+      "difficulty": "hard",
+      "question": "For each acquisition channel, what is the average number of non-cancelled orders per customer?",
+      "correct": true,
+      "answer": "The average number of non-cancelled orders per customer varies significantly across acquisition channels. Customers acquired through the **referral** channel have the highest engagement, averaging 8.55 non-cancelled orders per customer. Conversely, customers from the **paid_ads** channel show the lowest average, at 2.94 non-cancelled orders per customer.\n\nThis suggests that referral marketing is highly effective in driving repeat, non-cancelled purchases, while paid advertising efforts might need review to improve customer retention and order frequency.",
+      "sql": "SELECT\n    c.acquisition_channel,\n    CAST(COUNT(CASE WHEN o.status != 'cancelled' THEN o.order_id END) AS REAL) / COUNT(DISTINCT c.customer_id) AS average_non_cancelled_orders_per_customer\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.acquisition_channel",
+      "gold_sql": "WITH pc AS (\n  SELECT c.customer_id, c.acquisition_channel, COUNT(o.order_id) AS n\n  FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status <> 'cancelled'\n  GROUP BY c.customer_id)\nSELECT acquisition_channel, AVG(n) FROM pc GROUP BY acquisition_channel",
+      "pred_rows": [
+        {
+          "acquisition_channel": "email",
+          "average_non_cancelled_orders_per_customer": 3.941666666666667
+        },
+        {
+          "acquisition_channel": "organic",
+          "average_non_cancelled_orders_per_customer": 3.9305634604439383
+        },
+        {
+          "acquisition_channel": "paid_ads",
+          "average_non_cancelled_orders_per_customer": 2.9376012965964344
+        },
+        {
+          "acquisition_channel": "referral",
+          "average_non_cancelled_orders_per_customer": 8.554592720970538
+        },
+        {
+          "acquisition_channel": "social",
+          "average_non_cancelled_orders_per_customer": 3.7153361344537816
+        }
+      ],
+      "gold_rows": [
+        {
+          "acquisition_channel": "email",
+          "AVG(n)": 3.941666666666667
+        },
+        {
+          "acquisition_channel": "organic",
+          "AVG(n)": 3.9305634604439383
+        },
+        {
+          "acquisition_channel": "paid_ads",
+          "AVG(n)": 2.9376012965964344
+        },
+        {
+          "acquisition_channel": "referral",
+          "AVG(n)": 8.554592720970538
+        },
+        {
+          "acquisition_channel": "social",
+          "AVG(n)": 3.7153361344537816
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 25.62,
+      "input_tokens": 5297,
+      "output_tokens": 1325,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h07",
+      "difficulty": "hard",
+      "question": "How many customers have placed exactly one order (counting all orders, including cancelled)?",
+      "correct": true,
+      "answer": "861 customers have placed exactly one order.",
+      "sql": "SELECT COUNT(T1.customer_id) FROM (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(order_id) = 1) AS T1",
+      "gold_sql": "SELECT COUNT(*) FROM (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) = 1)",
+      "pred_rows": [
+        {
+          "COUNT(T1.customer_id)": 861
+        }
+      ],
+      "gold_rows": [
+        {
+          "COUNT(*)": 861
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 6.89,
+      "input_tokens": 3288,
+      "output_tokens": 338,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h08",
+      "difficulty": "hard",
+      "question": "Which state has the highest percentage of late deliveries?",
+      "correct": false,
+      "answer": "Meghalaya has the highest percentage of late deliveries, with 39.57% of delivered orders arriving after the estimated date. This suggests that delivery logistics in this state may require immediate review to improve customer satisfaction.",
+      "sql": "SELECT\n  T2.state,\n  CAST(SUM(CASE WHEN T1.delivered_date > T1.estimated_delivery_date THEN 1 ELSE 0 END) AS REAL) AS late_deliveries,\n  COUNT(T1.order_id) AS total_delivered_orders,\n  CAST(SUM(CASE WHEN T1.delivered_date > T1.estimated_delivery_date THEN 1 ELSE 0 END) AS REAL) * 100.0 / COUNT(T1.order_id) AS late_percentage\nFROM orders AS T1\nINNER JOIN customers AS T2\n  ON T1.customer_id = T2.customer_id\nWHERE\n  T1.delivered_date IS NOT NULL\nGROUP BY\n  T2.state\nORDER BY\n  late_percentage DESC",
+      "gold_sql": "SELECT c.state, 100.0 * AVG(o.delivered_date > o.estimated_delivery_date) AS late_pct\nFROM orders o JOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'delivered' AND o.delivered_date IS NOT NULL\nGROUP BY c.state ORDER BY late_pct DESC LIMIT 1",
+      "pred_rows": [
+        {
+          "state": "Meghalaya",
+          "late_deliveries": 74.0,
+          "total_delivered_orders": 187,
+          "late_percentage": 39.57219251336898
+        },
+        {
+          "state": "Jammu and Kashmir",
+          "late_deliveries": 130.0,
+          "total_delivered_orders": 331,
+          "late_percentage": 39.274924471299094
+        },
+        {
+          "state": "Manipur",
+          "late_deliveries": 71.0,
+          "total_delivered_orders": 181,
+          "late_percentage": 39.226519337016576
+        },
+        {
+          "state": "Assam",
+          "late_deliveries": 144.0,
+          "total_delivered_orders": 382,
+          "late_percentage": 37.696335078534034
+        },
+        {
+          "state": "Bihar",
+          "late_deliveries": 241.0,
+          "total_delivered_orders": 684,
+          "late_percentage": 35.23391812865497
+        },
+        {
+          "state": "Odisha",
+          "late_deliveries": 154.0,
+          "total_delivered_orders": 470,
+          "late_percentage": 32.765957446808514
+        },
+        {
+          "state": "Kerala",
+          "late_deliveries": 171.0,
+          "total_delivered_orders": 526,
+          "late_percentage": 32.50950570342205
+        },
+        {
+          "state": "Uttar Pradesh",
+          "late_deliveries": 262.0,
+          "total_delivered_orders": 838,
+          "late_percentage": 31.26491646778043
+        },
+        {
+          "state": "Rajasthan",
+          "late_deliveries": 231.0,
+          "total_delivered_orders": 740,
+          "late_percentage": 31.216216216216218
+        },
+        {
+          "state": "Gujarat",
+          "late_deliveries": 641.0,
+          "total_delivered_orders": 2067,
+          "late_percentage": 31.011127237542333
+        },
+        {
+          "state": "Punjab",
+          "late_deliveries": 148.0,
+          "total_delivered_orders": 498,
+          "late_percentage": 29.718875502008032
+        },
+        {
+          "state": "West Bengal",
+          "late_deliveries": 307.0,
+          "total_delivered_orders": 1061,
+          "late_percentage": 28.934967012252592
+        },
+        {
+          "state": "Delhi",
+          "late_deliveries": 608.0,
+          "total_delivered_orders": 2313,
+          "late_percentage": 26.2862083873757
+        },
+        {
+          "state": "Telangana",
+          "late_deliveries": 322.0,
+          "total_delivered_orders": 1229,
+          "late_percentage": 26.200162733930025
+        },
+        {
+          "state": "Maharashtra",
+          "late_deliveries": 1091.0,
+          "total_delivered_orders": 4188,
+          "late_percentage": 26.05062082139446
+        },
+        {
+          "state": "Tamil Nadu",
+          "late_deliveries": 319.0,
+          "total_delivered_orders": 1236,
+          "late_percentage": 25.80906148867314
+        },
+        {
+          "state": "Karnataka",
+          "late_deliveries": 471.0,
+          "total_delivered_orders": 1948,
+          "late_percentage": 24.17864476386037
+        },
+        {
+          "state": "Haryana",
+          "late_deliveries": 290.0,
+          "total_delivered_orders": 1217,
+          "late_percentage": 23.8290879211175
+        }
+      ],
+      "gold_rows": [
+        {
+          "state": "Manipur",
+          "late_pct": 39.77272727272727
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 23.94,
+      "input_tokens": 5989,
+      "output_tokens": 1234,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h09",
+      "difficulty": "hard",
+      "question": "What share of total revenue comes from Electronics, as a percentage?",
+      "correct": true,
+      "answer": "Electronics accounts for **51.3%** of the total revenue. This indicates that the Electronics category is the primary revenue driver for the company, making it a critical area for inventory and marketing focus. This calculation includes all non-cancelled orders.",
+      "sql": "WITH RevenueCalculation AS (\n    SELECT\n        CASE WHEN T3.category = 'Electronics' THEN 1 ELSE 0 END AS is_electronics,\n        SUM(T1.quantity * T1.unit_price) AS revenue\n    FROM order_items AS T1\n    INNER JOIN orders AS T2 ON T1.order_id = T2.order_id\n    INNER JOIN products AS T3 ON T1.product_id = T3.product_id\n    WHERE T2.status != 'cancelled'\n    GROUP BY T3.category\n)\nSELECT\n    CAST(SUM(CASE WHEN T3.category = 'Electronics' THEN T1.quantity * T1.unit_price ELSE 0 END) AS REAL) * 100.0 / SUM(T1.quantity * T1.unit_price)\nFROM order_items AS T1\nINNER JOIN orders AS T2 ON T1.order_id = T2.order_id\nINNER JOIN products AS T3 ON T1.product_id = T3.product_id\nWHERE T2.status != 'cancelled'",
+      "gold_sql": "SELECT 100.0 * SUM(CASE WHEN p.category = 'Electronics' THEN oi.quantity * oi.unit_price END)\n       / SUM(oi.quantity * oi.unit_price)\nFROM order_items oi JOIN products p ON p.product_id = oi.product_id\nJOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled'",
+      "pred_rows": [
+        {
+          "CAST(SUM(CASE WHEN T3.category = 'Electronics' THEN T1.quantity * T1.unit_price ELSE 0 END) AS REAL) * 100.0 / SUM(T1.quantity * T1.unit_price)": 51.29822624280506
+        }
+      ],
+      "gold_rows": [
+        {
+          "100.0 * SUM(CASE WHEN p.category = 'Electronics' THEN oi.quantity * oi.unit_price END)\n       / SUM(oi.quantity * oi.unit_price)": 51.29822624280506
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 16.99,
+      "input_tokens": 5469,
+      "output_tokens": 858,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h10",
+      "difficulty": "hard",
+      "question": "What is the return rate (percentage of orders with status returned) for each region?",
+      "correct": true,
+      "answer": "The return rate varies slightly across regions, with the **South** region having the highest rate at 2.66%. Conversely, the **North-East** region shows the lowest return rate at 2.34%.\n\nOverall, the return rates are quite consistent across all regions, ranging from 2.34% to 2.66%. This analysis assumes that the 'returned' status in the `orders` table accurately reflects the final disposition of the order.",
+      "sql": "SELECT\n  T2.region,\n  CAST(SUM(CASE WHEN T1.status = 'returned' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.order_id) AS return_rate_percentage\nFROM orders AS T1\nINNER JOIN customers AS T2\n  ON T1.customer_id = T2.customer_id\nGROUP BY\n  T2.region",
+      "gold_sql": "SELECT c.region, 100.0 * AVG(o.status = 'returned')\nFROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.region",
+      "pred_rows": [
+        {
+          "region": "East",
+          "return_rate_percentage": 2.353426919900908
+        },
+        {
+          "region": "North",
+          "return_rate_percentage": 2.3571098443999383
+        },
+        {
+          "region": "North-East",
+          "return_rate_percentage": 2.342786683107275
+        },
+        {
+          "region": "South",
+          "return_rate_percentage": 2.66348273328435
+        },
+        {
+          "region": "West",
+          "return_rate_percentage": 2.4151053864168617
+        }
+      ],
+      "gold_rows": [
+        {
+          "region": "East",
+          "100.0 * AVG(o.status = 'returned')": 2.353426919900908
+        },
+        {
+          "region": "North",
+          "100.0 * AVG(o.status = 'returned')": 2.3571098443999383
+        },
+        {
+          "region": "North-East",
+          "100.0 * AVG(o.status = 'returned')": 2.342786683107275
+        },
+        {
+          "region": "South",
+          "100.0 * AVG(o.status = 'returned')": 2.66348273328435
+        },
+        {
+          "region": "West",
+          "100.0 * AVG(o.status = 'returned')": 2.4151053864168617
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 15.85,
+      "input_tokens": 5264,
+      "output_tokens": 799,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h11",
+      "difficulty": "hard",
+      "question": "Which month of 2025 had the highest revenue, and how much was it?",
+      "correct": false,
+      "answer": "The month of November 2025 had the highest revenue, totaling \u20b91.42 crore.",
+      "sql": "SELECT\n  strftime('%Y-%m', T1.order_date) AS sales_month,\n  SUM(T2.quantity * T2.unit_price) AS total_revenue\nFROM orders AS T1\nINNER JOIN order_items AS T2\n  ON T1.order_id = T2.order_id\nWHERE\n  strftime('%Y', T1.order_date) = '2025'\nGROUP BY\n  sales_month\nORDER BY\n  total_revenue DESC\nLIMIT 1",
+      "gold_sql": "SELECT strftime('%Y-%m', o.order_date) AS month, SUM(oi.quantity * oi.unit_price) AS rev\nFROM orders o JOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status <> 'cancelled' AND strftime('%Y', o.order_date) = '2025'\nGROUP BY month ORDER BY rev DESC LIMIT 1",
+      "pred_rows": [
+        {
+          "sales_month": "2025-11",
+          "total_revenue": 14153591.85
+        }
+      ],
+      "gold_rows": [
+        {
+          "month": "2025-11",
+          "rev": 13264497.0
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 10.84,
+      "input_tokens": 3377,
+      "output_tokens": 541,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h12",
+      "difficulty": "hard",
+      "question": "How many customers who signed up in 2024 never placed an order?",
+      "correct": true,
+      "answer": "296 customers who signed up in 2024 have not placed an order yet. This suggests a potential opportunity for targeted re-engagement campaigns, such as welcome emails or special discounts, to encourage their first purchase.",
+      "sql": "SELECT COUNT(T1.customer_id) FROM customers AS T1 LEFT JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T1.signup_date >= '2024-01-01' AND T1.signup_date < '2025-01-01' AND T2.order_id IS NULL",
+      "gold_sql": "SELECT COUNT(*) FROM customers c\nWHERE strftime('%Y', c.signup_date) = '2024'\n  AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)",
+      "pred_rows": [
+        {
+          "COUNT(T1.customer_id)": 296
+        }
+      ],
+      "gold_rows": [
+        {
+          "COUNT(*)": 296
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 12.89,
+      "input_tokens": 3337,
+      "output_tokens": 657,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h13",
+      "difficulty": "hard",
+      "question": "What is the average review score of orders paid with Cash on Delivery?",
+      "correct": true,
+      "answer": "The average review score for orders paid with Cash on Delivery is 3.96 out of 5. This suggests that customers who pay via Cash on Delivery generally leave positive feedback on their purchases.",
+      "sql": "SELECT AVG(T1.score) FROM reviews AS T1 INNER JOIN payments AS T2 ON T1.order_id = T2.order_id WHERE T2.payment_type = 'Cash on Delivery'",
+      "gold_sql": "SELECT AVG(r.score) FROM reviews r JOIN payments p ON p.order_id = r.order_id\nWHERE p.payment_type = 'Cash on Delivery'",
+      "pred_rows": [
+        {
+          "AVG(T1.score)": 3.961579509071505
+        }
+      ],
+      "gold_rows": [
+        {
+          "AVG(r.score)": 3.961579509071505
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 7.14,
+      "input_tokens": 3290,
+      "output_tokens": 347,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h14",
+      "difficulty": "hard",
+      "question": "How much revenue came from customers in Gurgaon in 2025?",
+      "correct": false,
+      "answer": "The total revenue generated from customers in Gurugram (formerly Gurgaon) in 2025 was \u20b958.90 lakh.",
+      "sql": "SELECT SUM(T1.quantity * T1.unit_price) AS total_revenue\nFROM order_items AS T1\nINNER JOIN orders AS T2 ON T1.order_id = T2.order_id\nINNER JOIN customers AS T3 ON T2.customer_id = T3.customer_id\nWHERE T3.city = 'Gurugram' AND strftime('%Y', T2.order_date) = '2025'",
+      "gold_sql": "SELECT SUM(oi.quantity * oi.unit_price)\nFROM orders o JOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE c.city = 'Gurugram' AND o.status <> 'cancelled' AND strftime('%Y', o.order_date) = '2025'",
+      "pred_rows": [
+        {
+          "total_revenue": 5890232.6
+        }
+      ],
+      "gold_rows": [
+        {
+          "SUM(oi.quantity * oi.unit_price)": 5562832.05
+        }
+      ],
+      "tool_calls": 2,
+      "sql_errors": 0,
+      "llm_calls": 3,
+      "latency_s": 16.23,
+      "input_tokens": 5455,
+      "output_tokens": 830,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    },
+    {
+      "id": "h15",
+      "difficulty": "hard",
+      "question": "Compare average monthly revenue in the festive months (October and November) with all other months.",
+      "correct": false,
+      "answer": "Based on the available data, the average monthly revenue for all months outside of October and November is \u20b968.22 lakh.\n\nThe comparison for the festive months (October and November) could not be completed as no data was returned for that period. Therefore, we can only report the average revenue for the other months.",
+      "sql": "WITH MonthlyRevenue AS (\n    SELECT\n        strftime('%Y-%m', T1.order_date) AS sales_month,\n        SUM(T2.quantity * T2.unit_price) AS monthly_revenue\n    FROM orders AS T1\n    JOIN order_items AS T2 ON T1.order_id = T2.order_id\n    WHERE T1.status != 'cancelled'\n    GROUP BY sales_month\n)\nSELECT\n    CASE\n        WHEN strftime('%m', sales_month) IN ('10', '11') THEN 'Festive Months (Oct/Nov)'\n        ELSE 'Other Months'\n    END AS month_group,\n    AVG(monthly_revenue) AS average_monthly_revenue\nFROM MonthlyRevenue\nGROUP BY month_group",
+      "gold_sql": "WITH m AS (\n  SELECT strftime('%Y-%m', o.order_date) AS month, CAST(strftime('%m', o.order_date) AS INTEGER) AS mm,\n         SUM(oi.quantity * oi.unit_price) AS rev\n  FROM orders o JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.status <> 'cancelled' GROUP BY month)\nSELECT AVG(rev) FROM m GROUP BY mm IN (10, 11)",
+      "pred_rows": [
+        {
+          "month_group": "Other Months",
+          "average_monthly_revenue": 6822380.125
+        }
+      ],
+      "gold_rows": [
+        {
+          "AVG(rev)": 5919489.6125
+        },
+        {
+          "AVG(rev)": 11336832.6875
+        }
+      ],
+      "tool_calls": 1,
+      "sql_errors": 0,
+      "llm_calls": 2,
+      "latency_s": 28.23,
+      "input_tokens": 3434,
+      "output_tokens": 1495,
+      "cost_usd": 0.0,
+      "error": null,
+      "rescored": true
+    }
+  ]
+}

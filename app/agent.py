@@ -39,8 +39,7 @@ You answer business questions by querying a SQLite database with your tools.
 ## Business definitions
 - Revenue = SUM(order_items.quantity * order_items.unit_price), excluding orders with status 'cancelled'.
 - Gross profit = SUM(order_items.quantity * (order_items.unit_price - products.cost)), excluding cancelled orders.
-- An order is late when delivered_date > estimated_delivery_date (only orders with a delivered_date count).
-- Currency is INR (₹). Dates are 'YYYY-MM-DD' text: use strftime('%Y', col) / strftime('%Y-%m', col).
+{rules}- Currency is INR (₹). Dates are 'YYYY-MM-DD' text: use strftime('%Y', col) / strftime('%Y-%m', col).
 - Data covers 2024-01-01 to 2025-12-31.
 
 ## How to work
@@ -54,6 +53,33 @@ You answer business questions by querying a SQLite database with your tools.
 Never invent numbers: every number in your answer must come from a query result.
 Each run_sql result ends with "Key facts" computed exactly by code (highest, lowest, totals, shares,
 money already formatted in lakh/crore). Use those numbers as written; never do arithmetic yourself."""
+
+
+# Prompt versions are kept side by side so evals can compare them (see docs/phase-4-evaluation.md).
+RULES = {
+    # v1: the Phase 3 prompt
+    "v1": "- An order is late when delivered_date > estimated_delivery_date "
+          "(only orders with a delivered_date count).\n",
+    # v2: three rules added after reading the v1 benchmark failures
+    "v2": """- An order is late when delivered_date > estimated_delivery_date.
+- Delivery metrics (late %, delivery days): ALWAYS filter delivered_date IS NOT NULL (some deliveries
+  have no tracking date), and filter on status too if the question names one.
+- product_name is NOT unique (different products share names): GROUP BY product_id, then show the name.
+- Per-customer averages ("average X per customer"): start FROM customers and LEFT JOIN, so customers
+  with zero orders count as 0. An INNER JOIN silently drops them and inflates the average.
+""",
+
+    # v3: v2 + compute ratios in SQL (v2's "no arithmetic" rule made it return raw totals instead)
+    "v3": """- An order is late when delivered_date > estimated_delivery_date.
+- Delivery metrics (late %, delivery days): ALWAYS filter delivered_date IS NOT NULL (some deliveries
+  have no tracking date), and filter on status too if the question names one.
+- product_name is NOT unique (different products share names): GROUP BY product_id, then show the name.
+- Per-customer averages ("average X per customer"): start FROM customers and LEFT JOIN, so customers
+  with zero orders count as 0. An INNER JOIN silently drops them and inflates the average.
+- Percentages, growth rates and ratios: compute them INSIDE the SQL query (e.g. 100.0 * (b / a - 1)),
+  so the result contains the exact number the question asks for.
+""",
+}
 
 
 def clean_answer(text: str) -> str:
@@ -92,7 +118,8 @@ class Agent:
     def __init__(self, settings: Settings | None = None, llm: LLMProvider | None = None):
         self.settings = settings or get_settings()
         self.llm = llm or get_provider(self.settings)
-        self.system = SYSTEM_PROMPT.format(schema=schema_ddl(self.settings.db_path))
+        self.system = SYSTEM_PROMPT.format(schema=schema_ddl(self.settings.db_path),
+                                           rules=RULES[self.settings.prompt_version])
 
     def ask(self, question: str, history: list[tuple[str, str]] | None = None) -> AgentResult:
         """history: earlier (question, answer) pairs, so follow-ups like 'and in 2024?' work."""

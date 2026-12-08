@@ -1,0 +1,86 @@
+# HELD-OUT set: 10 questions written BEFORE any prompt tuning and never used while tuning.
+# The main set (questions.yaml) is used to find and fix problems; this set checks that the
+# fixes generalise instead of being tailored to the 40 known questions (overfitting).
+# One fix after the first run: x01 said "cost", which is also a column name (ambiguous); now "list price".
+
+- id: x01
+  difficulty: easy
+  question: How many products have a list price above 10,000 rupees?
+  sql: SELECT COUNT(*) FROM products WHERE price > 10000
+
+- id: x02
+  difficulty: medium
+  question: What is the total revenue from the Beauty category in 2024?
+  sql: |
+    SELECT SUM(oi.quantity * oi.unit_price)
+    FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+    JOIN orders o ON o.order_id = oi.order_id
+    WHERE p.category = 'Beauty' AND o.status <> 'cancelled' AND strftime('%Y', o.order_date) = '2024'
+
+- id: x03
+  difficulty: medium
+  question: How many orders were placed through the app in each year?
+  sql: SELECT strftime('%Y', order_date), COUNT(*) FROM orders WHERE channel = 'app' GROUP BY 1
+
+- id: x04
+  difficulty: medium
+  question: What is the average installment count for credit card payments?
+  sql: SELECT AVG(installments) FROM payments WHERE payment_type = 'Credit Card'
+
+- id: x05
+  difficulty: hard
+  question: Which 3 product categories have the highest return rate (share of their orders that were returned)?
+  ordered: true
+  sql: |
+    SELECT p.category,
+           1.0 * COUNT(DISTINCT CASE WHEN o.status = 'returned' THEN o.order_id END) / COUNT(DISTINCT o.order_id) AS r
+    FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id
+    GROUP BY p.category ORDER BY r DESC LIMIT 3
+
+- id: x06
+  difficulty: hard
+  question: For each customer segment, what is the average lifetime spend per customer (including customers who never ordered)?
+  sql: |
+    WITH s AS (
+      SELECT c.customer_id, c.segment,
+             COALESCE(SUM(CASE WHEN o.status <> 'cancelled' THEN oi.quantity * oi.unit_price END), 0) AS spend
+      FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id
+      LEFT JOIN order_items oi ON oi.order_id = o.order_id
+      GROUP BY c.customer_id)
+    SELECT segment, AVG(spend) FROM s GROUP BY segment
+
+- id: x07
+  difficulty: hard
+  question: What percentage of orders in Gurgaon were cancelled?
+  sql: |
+    SELECT 100.0 * AVG(o.status = 'cancelled') FROM orders o
+    JOIN customers c ON c.customer_id = o.customer_id WHERE c.city = 'Gurugram'
+
+- id: x08
+  difficulty: hard
+  question: What is the average delivery time in days for delivered orders placed in October and November 2025?
+  sql: |
+    SELECT AVG(julianday(delivered_date) - julianday(order_date)) FROM orders
+    WHERE status = 'delivered' AND delivered_date IS NOT NULL
+      AND strftime('%Y-%m', order_date) IN ('2025-10', '2025-11')
+
+- id: x09
+  difficulty: hard
+  question: Which state had the highest revenue growth percentage from 2024 to 2025?
+  sql: |
+    WITH r AS (
+      SELECT c.state,
+             SUM(CASE WHEN strftime('%Y', o.order_date) = '2024' THEN oi.quantity * oi.unit_price END) AS y24,
+             SUM(CASE WHEN strftime('%Y', o.order_date) = '2025' THEN oi.quantity * oi.unit_price END) AS y25
+      FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+      JOIN order_items oi ON oi.order_id = o.order_id
+      WHERE o.status <> 'cancelled' GROUP BY c.state)
+    SELECT state, 100.0 * (y25 / y24 - 1) AS g FROM r ORDER BY g DESC LIMIT 1
+
+- id: x10
+  difficulty: hard
+  question: What is the average review score of orders that contained at least one Electronics product?
+  sql: |
+    SELECT AVG(r.score) FROM reviews r
+    WHERE r.order_id IN (SELECT oi.order_id FROM order_items oi
+                         JOIN products p ON p.product_id = oi.product_id WHERE p.category = 'Electronics')

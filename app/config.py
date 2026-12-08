@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
-DEFAULT_MODELS = {"ollama": "qwen3-coder:latest", "anthropic": "claude-opus-5-5"}
+DEFAULT_MODELS = {"ollama": "gemma4:e4b", "anthropic": "claude-opus-5-5"}
 
 
 @dataclass
@@ -23,6 +23,7 @@ class Settings:
     ollama_host: str = field(default_factory=lambda: os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434"))
     max_rows: int = field(default_factory=lambda: int(os.getenv("MAX_ROWS", "200")))
     query_timeout_s: float = field(default_factory=lambda: float(os.getenv("QUERY_TIMEOUT_S", "5")))
+    prompt_version: str = field(default_factory=lambda: os.getenv("PROMPT_VERSION", "v1"))
     max_agent_steps: int = field(default_factory=lambda: int(os.getenv("MAX_AGENT_STEPS", "8")))
 
     def __post_init__(self) -> None:

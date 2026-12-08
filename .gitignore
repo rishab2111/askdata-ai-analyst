@@ -11,3 +11,4 @@ data/*.db-*
 logs/
 media/_tmp/
 .claude/
+logs_eval_*.txt
