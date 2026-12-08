@@ -100,13 +100,16 @@ def key_facts(df: pd.DataFrame) -> list[str]:
     facts: list[str] = []
     if len(df) == 1:
         return [f"{c} = {_fmt(c, df[c].iloc[0])}" for c in nums]
+    lab = labels[0] if labels else None
+
+    def name(idx) -> str:
+        return f"{df[lab].loc[idx]} " if lab else f"row {df.index.get_loc(idx) + 1} "
+
     for c in nums:
         s = df[c].dropna()
         if s.empty:
             continue
-        lab = labels[0] if labels else None
-        hi, lo = s.idxmax(), s.idxmin()
-        name = (lambda i: f"{df[lab].iloc[i]} " if lab else f"row {i + 1} ")
+        hi, lo = s.idxmax(), s.idxmin()  # index labels, so look up with .loc
         line = (f"{c}: highest = {name(hi)}({_fmt(c, s[hi])}), lowest = {name(lo)}({_fmt(c, s[lo])})")
         if (s >= 0).all() and s.sum() > 0 and not re.search(r"pct|percent|avg|average|rate|score|days|share", c, re.I):
             line += (f", sum of these {len(s)} rows = {_fmt(c, s.sum())}, "

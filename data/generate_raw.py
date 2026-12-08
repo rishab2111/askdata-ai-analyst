@@ -234,7 +234,7 @@ def make_messy(tables: dict[str, pd.DataFrame], seed: int = SEED) -> dict[str, p
     t["customers"] = c
 
     p = t["products"]
-    p["price"] = ["Rs. {:,.2f}".format(x) if rng.random() < 0.4 else f"{x:.2f}" for x in p.price]
+    p["price"] = [f"Rs. {x:,.2f}" if rng.random() < 0.4 else f"{x:.2f}" for x in p.price]
     t["products"] = p
 
     oi = t["order_items"]

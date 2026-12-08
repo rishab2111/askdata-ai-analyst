@@ -73,6 +73,7 @@ def test_clean_answer():
 
 def test_key_facts_are_exact():
     import pandas as pd
+
     from app.tools import format_inr, key_facts
     df = pd.DataFrame({"month": ["2025-10", "2025-11", "2025-12"], "revenue": [11855600.45, 13264497.0, 7700228.7]})
     facts = key_facts(df)[0]

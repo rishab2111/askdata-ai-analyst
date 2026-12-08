@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AskData architecture</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; --accent:#4f46e5; --accent-soft:#eef2ff;
+          --red:#e11d48; --red-soft:#fff1f2; --green:#059669; --green-soft:#ecfdf5; --amber:#b45309; --amber-soft:#fffbeb; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color:var(--ink); background:#fff; width:1400px; padding:44px 52px; }
+  h1 { font-size:34px; letter-spacing:-0.5px; }
+  .sub { color:var(--muted); font-size:17px; margin:6px 0 30px; }
+  .grid { display:grid; grid-template-columns: 230px 40px 1fr 40px 270px; align-items:center; }
+  .col { display:flex; flex-direction:column; gap:14px; }
+  .box { border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; background:#fff; }
+  .box h3 { font-size:16px; margin-bottom:4px; }
+  .box p { font-size:13.5px; color:var(--muted); line-height:1.4; }
+  .arrow { text-align:center; font-size:28px; color:var(--muted); }
+  .agent { border:2px solid var(--accent); background:var(--accent-soft); border-radius:18px; padding:20px; }
+  .agent > h2 { font-size:20px; color:var(--accent); margin-bottom:4px; }
+  .agent > p { font-size:14px; color:#4338ca; margin-bottom:14px; }
+  .loop { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .tool { background:#fff; border:1.5px solid #c7d2fe; border-radius:12px; padding:10px 12px; }
+  .tool code { font-family: Consolas, monospace; font-size:14px; color:var(--accent); font-weight:600; }
+  .tool p { font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .llm { margin-top:14px; display:flex; gap:10px; }
+  .chip { flex:1; border-radius:10px; padding:9px 12px; font-size:13px; background:#fff; border:1.5px dashed #a5b4fc; }
+  .chip b { display:block; font-size:14px; }
+  .guard { border-color:var(--red); background:var(--red-soft); }
+  .guard h3 { color:var(--red); }
+  .db { border-color:var(--green); background:var(--green-soft); }
+  .db h3 { color:var(--green); }
+  .obs { border-color:var(--amber); background:var(--amber-soft); }
+  .obs h3 { color:var(--amber); }
+  .footer { margin-top:28px; display:flex; gap:12px; flex-wrap:wrap; }
+  .pill { border:1.5px solid var(--line); border-radius:999px; padding:7px 14px; font-size:13.5px; color:#334155; }
+</style>
+</head>
+<body>
+  <h1>AskData: AI data analyst agent</h1>
+  <p class="sub">Plain-English question → agent explores, queries and checks → answer + SQL + chart</p>
+
+  <div class="grid">
+    <div class="col">
+      <div class="box"><h3>💬 Streamlit chat UI</h3><p>Answer, chart, data, SQL and step-by-step agent trace</p></div>
+      <div class="box"><h3>🔌 FastAPI REST API</h3><p>POST /ask · GET /stats<br>API key · rate limit · OpenAPI docs</p></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="agent">
+      <h2>🤖 Agent loop (hand-written, max 8 steps)</h2>
+      <p>The LLM decides what to do next; code decides what it is allowed to do</p>
+      <div class="loop">
+        <div class="tool"><code>distinct_values</code><p>Exact spellings before filtering ("Bangalore" → "Bengaluru")</p></div>
+        <div class="tool"><code>describe_table</code><p>Columns, row count, sample rows</p></div>
+        <div class="tool"><code>run_sql</code><p>Result preview + key facts computed in code (no LLM arithmetic)</p></div>
+        <div class="tool"><code>make_chart</code><p>Plotly chart from the last result</p></div>
+      </div>
+      <div class="llm">
+        <div class="chip"><b>Ollama (local GPU)</b>gemma4 · qwen3-coder · free</div>
+        <div class="chip"><b>Claude API</b>Opus / Sonnet / Haiku · one setting</div>
+      </div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col">
+      <div class="box guard"><h3>🛡️ SQL guardrails</h3><p>Parsed with sqlglot: one SELECT, allowed tables only, no PRAGMA / ATTACH / risky functions</p></div>
+      <div class="box db"><h3>🗄️ SQLite (read-only)</h3><p>6 tables · 22k orders · 5s timeout · row limit</p></div>
+      <div class="box obs"><h3>📈 Query log</h3><p>Every question: SQL, latency, tokens, cost, errors</p></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="pill">📏 40-question benchmark (execution accuracy)</span>
+    <span class="pill">✅ 53 unit tests with a fake LLM</span>
+    <span class="pill">⚙️ GitHub Actions CI</span>
+    <span class="pill">🐳 Docker Compose</span>
+    <span class="pill">🧹 Cleaned data with quality report</span>
+  </div>
+</body>
+</html>

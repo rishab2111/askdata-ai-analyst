@@ -10,7 +10,7 @@ Ask a business question in plain English and get the SQL, the answer, and a char
 | 2 | Basic text-to-SQL with an LLM (local Ollama or Claude) | ✅ |
 | 3 | Tool-using agent + Streamlit chat UI | ✅ |
 | 4 | Evaluation: 40-question benchmark + holdout, model and prompt comparison | ✅ |
-| 5 | Guardrails, REST API, tests, CI, Docker | ⏳ |
+| 5 | Guardrails (SQL parser), REST API, query logging, CI, Docker | ✅ |
 | 6 | Polish, demo, write-up | ⏳ |
 
 ## Demo
@@ -50,4 +50,6 @@ python -m scripts.run_analysis    # run the 15 analyses and draw charts
 ollama pull gemma4:e4b            # free local model (or set LLM_PROVIDER=anthropic in .env)
 streamlit run ui/app.py           # chat UI at http://localhost:8501
 python -m evals.run_eval --label mine   # score the agent on the benchmark (~7 min)
+uvicorn app.api:app                     # REST API, docs at http://localhost:8000/docs
+pytest -q                               # 54 tests, no GPU or API key needed
 ```

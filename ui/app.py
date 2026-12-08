@@ -16,6 +16,7 @@ import streamlit as st  # noqa: E402
 from app.agent import Agent, AgentResult  # noqa: E402
 from app.charts import auto_chart  # noqa: E402
 from app.config import get_settings  # noqa: E402
+from app.query_log import log_result  # noqa: E402
 
 st.set_page_config(page_title="AskData", page_icon="📊", layout="wide")
 
@@ -74,7 +75,7 @@ with st.sidebar:
                             index=0 if defaults.provider == "ollama" else 1,
                             help="ollama = free local model on your GPU · anthropic = Claude API (needs a key)")
     model = st.text_input("Model", value=defaults.model if provider == defaults.provider
-                          else ("qwen3-coder:latest" if provider == "ollama" else "claude-opus-5-5"))
+                          else ("gemma4:e4b" if provider == "ollama" else "claude-opus-5-5"))
     st.markdown("### 💡 Try asking")
     for ex in EXAMPLES:
         if st.button(ex, use_container_width=True):
@@ -109,5 +110,6 @@ if question:
             agent = get_agent(provider, model)
             past = [(q, r.answer) for q, r in st.session_state.history]
             result = agent.ask(question, history=past)
+            log_result(agent.settings.log_db_path, result, source="ui")
         render_result(result, str(len(st.session_state.history)))
     st.session_state.history.append((question, result))

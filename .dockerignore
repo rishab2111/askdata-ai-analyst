@@ -1,0 +1,12 @@
+.venv
+.git
+.env
+data/raw
+data/*.db
+logs
+media
+*.mp4
+__pycache__
+.pytest_cache
+.ruff_cache
+logs_eval_*.txt

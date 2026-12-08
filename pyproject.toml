@@ -1,0 +1,17 @@
+[project]
+name = "askdata"
+version = "1.0.0"
+description = "AI data analyst agent: plain-English questions to SQL, answers and charts"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E402", "E501", "B008", "B905"]  # B008: FastAPI Depends() pattern
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

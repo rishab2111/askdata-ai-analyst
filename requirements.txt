@@ -15,3 +15,11 @@ streamlit==1.68.0
 plotly==7.2.0
 playwright==1.65.3
 imageio-ffmpeg==0.8.2
+
+# Phase 5 - production hardening
+sqlglot==30.38.0
+fastapi==0.165.2
+uvicorn==0.56.0
+httpx==0.29.0
+PyYAML==6.0.4
+ruff==0.17.6

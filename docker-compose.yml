@@ -1,0 +1,30 @@
+# docker compose up --build
+#   API:  http://localhost:8000/docs
+#   UI:   http://localhost:8501
+# Uses Ollama running on the host machine by default (free). For Claude, set
+# LLM_PROVIDER=anthropic and ANTHROPIC_API_KEY in a .env file next to this one.
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    env_file: [{path: .env, required: false}]
+    environment:
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["logs:/app/logs"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+
+  ui:
+    build: .
+    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    ports: ["8501:8501"]
+    env_file: [{path: .env, required: false}]
+    environment:
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["logs:/app/logs"]
+
+volumes:
+  logs:
