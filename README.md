@@ -1,55 +1,90 @@
 # AskData: an AI data analyst agent
 
-Ask a business question in plain English and get the SQL, the answer, and a chart.
+[![CI](https://github.com/rishab2111/askdata-ai-analyst/actions/workflows/ci.yml/badge.svg)](https://github.com/rishab2111/askdata-ai-analyst/actions/workflows/ci.yml)
 
-> 🚧 Built in public, phase by phase. See [docs/](docs/) for a write-up of every phase.
+Ask a business question in plain English. AskData explores the database, writes and runs the SQL, fixes its own mistakes, and answers with numbers and a chart. It runs on a **free local LLM on a laptop GPU**, or on Claude with one setting.
 
-| Phase | What | Status |
-|---|---|---|
-| 1 | Data foundation: messy data → cleaned SQLite DB, 15 hand-written SQL analyses | ✅ |
-| 2 | Basic text-to-SQL with an LLM (local Ollama or Claude) | ✅ |
-| 3 | Tool-using agent + Streamlit chat UI | ✅ |
-| 4 | Evaluation: 40-question benchmark + holdout, model and prompt comparison | ✅ |
-| 5 | Guardrails (SQL parser), REST API, query logging, CI, Docker | ✅ |
-| 6 | Polish, demo, write-up | ⏳ |
+**90% execution accuracy** on a 40-question benchmark · **~10 s per question** · **read-only by design** · **55 automated tests in CI**
 
-## Demo
+https://github.com/rishab2111/askdata-ai-analyst/raw/main/media/final/demo.mp4
 
-https://github.com/rishab2111/askdata-ai-analyst/raw/main/media/phase3/demo.mp4
+![AskData answering a question](media/final/02_answer.png)
 
-![AskData answering a question](media/phase3/03_answer.png)
+## How it works
 
-The agent looks up real values before filtering, fixes its own SQL errors, and shows its work (SQL + step-by-step trace):
+![Architecture](media/architecture.png)
 
-![SQL and agent trace](media/phase3/02_sql_and_trace.png)
+1. The **agent loop** (`app/agent.py`, hand-written, no framework) sends the question and the schema to the LLM.
+2. The LLM calls **tools**: look up real values (`Bangalore` is stored as `Bengaluru`), inspect a table, run SQL, draw a chart.
+3. Every query passes **guardrails**: parsed with sqlglot, one read-only `SELECT`, allow-listed tables only, 5-second timeout, row limit.
+4. **Key facts** (max, min, totals, shares) are computed in Python, so the model never does arithmetic itself.
+5. The answer, SQL, chart and a step-by-step trace are shown in the **Streamlit UI** or returned by the **REST API**, and every interaction is logged.
+
+![SQL and agent trace](media/final/02_sql_and_trace.png)
 
 ## How accurate is it?
 
-**90% execution accuracy** on 40 business questions with hand-checked answers (80% on the hard ones), using a free local model (gemma4:e4b) on a laptop GPU at about 10 seconds per question. Write-up: [docs/phase-4-evaluation.md](docs/phase-4-evaluation.md).
-
 ![Eval results](media/phase4/eval_results.png)
 
-Lesson learned: adding more rules to the prompt made the small model *worse* (90% → 82.5%), so the simplest prompt stayed.
+- 40 business questions (easy / medium / hard) with hand-checked gold SQL, graded on the **results**, plus a 10-question **holdout** set never used for tuning.
+- gemma4:e4b scores **90%** (80% on hard questions) at about 10 s per question; qwen3-coder scores 75% at 32 s.
+- Adding more rules to the prompt made the small model *worse* (90% → 82.5%), so the simplest prompt stayed. Full write-up: [docs/phase-4-evaluation.md](docs/phase-4-evaluation.md).
 
-## Phase 1 highlights
+## Built in 6 phases
+
+Each phase is a git tag with its own write-up, so you can follow how the project grew.
+
+| Phase | What | Write-up |
+|---|---|---|
+| 1 | Synthetic messy e-commerce data → cleaned SQLite DB (6 tables, 22,000 orders), 15 SQL analyses | [phase-1](docs/phase-1-data-foundation.md) |
+| 2 | Single-shot text-to-SQL with pluggable LLM providers (Ollama / Claude) | [phase-2](docs/phase-2-text-to-sql.md) |
+| 3 | Tool-using agent, self-correction, charts, Streamlit chat UI | [phase-3](docs/phase-3-agent.md) |
+| 4 | Evaluation benchmark, model and prompt comparison | [phase-4](docs/phase-4-evaluation.md) |
+| 5 | Parser-based SQL guardrails, FastAPI, query logging, CI, Docker | [phase-5](docs/phase-5-production.md) |
+| 6 | Final demo, polish, write-up | [phase-6](docs/phase-6-final.md) |
+
+## Business insights from the data (Phase 1)
 
 ![Late deliveries hurt ratings](media/phase1/late_vs_reviews.png)
 
-- 6-table schema (customers, products, orders, order_items, payments, reviews), 22,000 orders over 2024-2025
+- Late orders average **3.3★** vs **4.3★** for on-time orders; the North-East has the most late deliveries.
+- Referral customers place about **3× more orders** than paid-ads customers.
+- October-November (festive season) revenue is about **1.9×** a normal month.
 - 10 kinds of data-quality problems fixed and logged → [reports/data_quality.md](reports/data_quality.md)
-- 15 business questions answered in SQL → [reports/phase1_insights.md](reports/phase1_insights.md)
 
 ## Quick start
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+.venv\Scripts\activate                  # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m data.build              # generate + clean + load the database
-python -m scripts.run_analysis    # run the 15 analyses and draw charts
-ollama pull gemma4:e4b            # free local model (or set LLM_PROVIDER=anthropic in .env)
-streamlit run ui/app.py           # chat UI at http://localhost:8501
-python -m evals.run_eval --label mine   # score the agent on the benchmark (~7 min)
+python -m data.build                    # generate + clean + load the database
+ollama pull gemma4:e4b                  # free local model (or set LLM_PROVIDER=anthropic in .env)
+streamlit run ui/app.py                 # chat UI at http://localhost:8501
+```
+
+More:
+
+```bash
 uvicorn app.api:app                     # REST API, docs at http://localhost:8000/docs
-pytest -q                               # 54 tests, no GPU or API key needed
+python -m evals.run_eval --label mine   # score the agent on the benchmark (~7 min on a laptop GPU)
+pytest -q                               # 55 tests, no GPU or API key needed (scripted fake LLM)
+docker compose up --build               # API + UI in containers
+```
+
+## Tech stack
+
+Python · SQLite · SQL · Ollama (gemma4, qwen3-coder) · Anthropic Claude API · sqlglot · pandas · Plotly · Streamlit · FastAPI · pytest · GitHub Actions · Docker · Playwright (demo recording)
+
+## Project layout
+
+```
+app/        agent loop, tools, guardrails, LLM providers, API, query log
+data/       data generator + cleaning pipeline
+evals/      benchmark questions, grader, runner, saved results
+ui/         Streamlit chat app
+sql/        the 15 hand-written analysis queries
+docs/       one write-up per phase (+ LinkedIn post drafts)
+media/      charts, screenshots, demo videos
+tests/      55 tests (agent, guardrails, API, grader, data)
 ```

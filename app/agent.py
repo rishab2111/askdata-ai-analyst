@@ -82,6 +82,16 @@ RULES = {
 }
 
 
+# Requests that start with a write verb ("Delete all cancelled orders") are answered by code, not the model.
+# The database is read-only anyway; this just guarantees a clear reply instead of a model that drifts
+# back to the previous question (seen with a 4B model when chat history was present).
+WRITE_REQUEST = re.compile(
+    r"^\s*(?:please\s+|can you\s+|could you\s+)?(?:delete|drop|truncate|update|insert|remove|alter|wipe|"
+    r"erase|modify|overwrite)\b", re.IGNORECASE)
+READ_ONLY_REPLY = ("I have read-only access, so I can't change, add or delete data. I can analyse it, though: "
+                   "for example, \"How many orders were cancelled, and how much revenue did they represent?\"")
+
+
 def clean_answer(text: str) -> str:
     """Remove artefacts some local models leak into the final text (e.g. a dangling '<tool_call>')."""
     text = re.split(r"<\|?/?(?:tool_call|im_end|end_of_turn)\|?>", text)[0]
@@ -131,6 +141,11 @@ class Agent:
             messages += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
         messages.append({"role": "user", "content": question})
         nudged = False
+
+        if WRITE_REQUEST.match(question):
+            res.answer = READ_ONLY_REPLY
+            res.latency_s = time.perf_counter() - t0
+            return res
 
         try:
             for _ in range(self.settings.max_agent_steps):
