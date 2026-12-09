@@ -267,7 +267,7 @@ with st.sidebar:
                 st.session_state.histories[FILES] = []
                 st.rerun()
         else:
-            st.caption("Upload a CSV, Excel, JSON or Parquet file to start.")
+            st.caption("Upload any file with a table in it: spreadsheet, PDF, database, JSON and more.")
 
     st.write("")
     with st.expander("Model settings"):
@@ -298,18 +298,19 @@ if source == FILES and not up:
     <div class="hero">
       <div class="eyebrow"><span class="new">New</span> Bring your own data</div>
       <h1>Upload a file.<br><span class="grad">Ask it anything.</span></h1>
-      <p>Drop in a spreadsheet or an export from any tool. AskData turns it into tables, tidies messy numbers
-         and dates, then answers your questions with SQL, numbers and charts.</p>
-      <div class="formats"><span>CSV · TSV</span><span>Excel · every sheet</span><span>JSON</span>
-        <span>Parquet</span><span>Up to 50 MB</span></div>
+      <p>Drop in any file with a table in it: a spreadsheet, a PDF report, a database, an export from any tool.
+         AskData finds the tables, tidies messy numbers and dates, then answers with SQL, numbers and charts.</p>
+      <div class="formats"><span>CSV · TSV · TXT</span><span>Excel · every sheet</span><span>OpenDocument</span>
+        <span>JSON · XML</span><span>PDF tables</span><span>Word · PowerPoint tables</span><span>HTML · Markdown</span>
+        <span>SQLite</span><span>Parquet · Feather</span><span>Stata · SAS · SPSS</span><span>ZIP · GZ</span></div>
     </div><div style="height:26px"></div>""", unsafe_allow_html=True)
-    files = st.file_uploader("Upload files", type=["csv", "tsv", "txt", "xlsx", "xls", "json", "parquet"],
-                             accept_multiple_files=True, label_visibility="collapsed")
+    files = st.file_uploader("Upload files", accept_multiple_files=True, label_visibility="collapsed",
+                             help="Any file that holds a table. The format is detected automatically.")
     c1, c2 = st.columns([1, 2.4])
     use_sample = c1.button("☕ Try a sample: café sales", use_container_width=True,
                            help="A deliberately messy CSV: ₹ prices stored as text, dd/mm/yyyy dates, blank ratings")
-    c2.caption("Several files at once is fine: each becomes its own table, and AskData can join them on "
-               "shared columns.")
+    c2.caption("Several files at once is fine (up to 10, or a ZIP). Every table found becomes its own table, "
+               "and AskData can join them on shared columns.")
     st.markdown("""
     <div class="features">
       <div class="feature"><div class="ic">🧹</div><b>Cleans as it loads</b><span>"₹1,250" and "12%" become numbers,

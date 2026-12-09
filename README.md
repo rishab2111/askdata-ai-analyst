@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/rishab2111/askdata-ai-analyst/actions/workflows/ci.yml/badge.svg)](https://github.com/rishab2111/askdata-ai-analyst/actions/workflows/ci.yml)
 
-Ask a business question in plain English, about the built-in demo store **or your own CSV / Excel / JSON files**. AskData explores the data, writes and runs the SQL, fixes its own mistakes, and answers with numbers and a chart. It runs on a **free local LLM on a laptop GPU**, or on Claude with one setting.
+Ask a business question in plain English, about the built-in demo store **or your own files** (spreadsheets, PDFs, databases, JSON and 20+ more formats). AskData explores the data, writes and runs the SQL, fixes its own mistakes, and answers with numbers and a chart. It runs on a **free local LLM on a laptop GPU**, or on Claude with one setting.
 
-**90% execution accuracy** on a 40-question benchmark · **~10 s per question** · **upload your own data** · **read-only by design** · **63 automated tests in CI**
+**90% execution accuracy** on a 40-question benchmark · **~10 s per question** · **upload your own data** · **read-only by design** · **66 automated tests in CI**
 
 https://github.com/rishab2111/askdata-ai-analyst/raw/main/media/final/demo.mp4
 
@@ -24,7 +24,7 @@ https://github.com/rishab2111/askdata-ai-analyst/raw/main/media/final/demo.mp4
 
 ## Bring your own data
 
-Switch the sidebar to **My files** and upload CSV, Excel (every sheet becomes a table), JSON or Parquet files. AskData cleans them on the way in (₹/%/comma numbers, any date format, messy headers), shows you what it built, suggests questions, and then answers with SQL, numbers and charts. Files stay on your computer. Details: [docs/phase-7-your-own-data.md](docs/phase-7-your-own-data.md).
+Switch the sidebar to **My files** and upload any file that holds a table: CSV, Excel (every sheet becomes a table), OpenDocument, JSON, XML, HTML, Markdown, Parquet, Feather, SQLite, Stata, SAS, SPSS, tables inside PDF, Word and PowerPoint files, or a ZIP of them. The format is detected from the contents. AskData cleans them on the way in (₹/%/comma numbers, any date format, messy headers), shows you what it built, suggests questions, and then answers with SQL, numbers and charts. Files stay on your computer. Details: [docs/phase-7-your-own-data.md](docs/phase-7-your-own-data.md).
 
 | Upload | Your data is ready | Ask anything |
 |---|---|---|
@@ -77,13 +77,13 @@ More:
 ```bash
 uvicorn app.api:app                     # REST API, docs at http://localhost:8000/docs
 python -m evals.run_eval --label mine   # score the agent on the benchmark (~7 min on a laptop GPU)
-pytest -q                               # 63 tests, no GPU or API key needed (scripted fake LLM)
+pytest -q                               # 66 tests, no GPU or API key needed (scripted fake LLM)
 docker compose up --build               # API + UI in containers
 ```
 
 ## Tech stack
 
-Python · SQLite · SQL · pandas (CSV/Excel/JSON/Parquet loading) · Ollama (gemma4, qwen3-coder) · Anthropic Claude API · sqlglot · pandas · Plotly · Streamlit · FastAPI · pytest · GitHub Actions · Docker · Playwright (demo recording)
+Python · SQLite · SQL · pandas + pdfplumber (CSV, Excel, PDF, Word, SQLite, JSON… loading) · Ollama (gemma4, qwen3-coder) · Anthropic Claude API · sqlglot · pandas · Plotly · Streamlit · FastAPI · pytest · GitHub Actions · Docker · Playwright (demo recording)
 
 ## Project layout
 
@@ -95,5 +95,5 @@ ui/         Streamlit chat app
 sql/        the 15 hand-written analysis queries
 docs/       one write-up per phase (+ LinkedIn post drafts)
 media/      charts, screenshots, demo videos
-tests/      63 tests (agent, guardrails, API, grader, uploads, data)
+tests/      66 tests (agent, guardrails, API, grader, uploads, data)
 ```

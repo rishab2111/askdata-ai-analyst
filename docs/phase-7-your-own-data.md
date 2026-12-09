@@ -7,7 +7,19 @@
 ## How to use it
 
 1. In the sidebar, switch **Ask questions about** from **Demo** to **My files**.
-2. Drop in one or more files: CSV, TSV, Excel (every sheet becomes a table), JSON or Parquet, up to 50 MB each.
+2. Drop in one or more files (up to 10, 50 MB each). **Any file that holds a table works**, and the format is
+   detected from the file's contents, so even a file with no extension is fine:
+
+   | Kind | Formats |
+   |---|---|
+   | Spreadsheets | CSV, TSV, TXT, PSV, Excel (xlsx, xlsm, xls, xlsb: every sheet becomes a table), OpenDocument (ods) |
+   | Data files | JSON, JSON lines, GeoJSON, XML, Parquet, Feather/Arrow, ORC |
+   | Documents | Tables inside PDF, Word (docx), PowerPoint (pptx), HTML and Markdown files |
+   | Databases & stats tools | SQLite (every table), Stata (dta), SAS (sas7bdat, xpt), SPSS (sav) |
+   | Archives | ZIP (every file inside), .gz / .bz2 / .xz |
+
+   Files that can't hold a table (images, audio, video, programs) get a clear message instead of an error.
+   Pickle files are refused because opening one can run code.
    Or click **Try a sample: café sales** (`data/samples/cafe_sales.csv`, a deliberately messy export).
 3. AskData shows what it built: tables, column types, what it cleaned, a preview, and suggested questions.
 4. Ask anything. Each source keeps its own chat, so you can switch back to the demo store at any time.
@@ -23,7 +35,7 @@
 | `app/guardrails.py` | The table allow-list now comes from the database being queried, not a fixed list |
 | `ui/app.py` | Data-source switcher, upload screen, "your data is ready" overview, chat export |
 | `scripts/make_sample_upload.py` | Generates the messy café sample file |
-| `tests/test_uploads.py` | 8 tests: messy CSV, Excel sheets + JOIN, JSON, bad files, US vs Indian dates, guardrails, agent |
+| `tests/test_uploads.py` | 11 tests: every format above, messy CSV, Excel sheets + JOIN, bad files, US vs Indian dates, guardrails, agent |
 
 ## Key concepts
 
@@ -37,7 +49,9 @@
 
 - Café sample: "total amount by outlet" and "lowest-rated outlet" (Whitefield, 3.9) both match a direct database check.
 - An Excel file with two sheets (`Staff`, `Payroll`): the agent joined them on `emp_id` and got the average salary per department exactly right.
-- 63 tests pass, including the upload tests.
+- A PDF report plus a Word document: the agent joined the PDF's revenue table with the Word file's list of managers
+  and got every regional total right.
+- 66 tests pass, including one that builds a file in every supported format and checks it loads.
 
 ## Interview talking points
 

@@ -109,3 +109,149 @@ def test_us_style_dates_are_detected(tmp_path):
     load_files([("us.csv", csv)], tmp_path / "u.db")
     df = run_query(tmp_path / "u.db", "SELECT day FROM us ORDER BY day").df
     assert df.day.tolist() == ["2025-01-15", "2025-02-03"]
+
+
+# ---------------- every supported format ----------------
+SAMPLE = pd.DataFrame({"City": ["Pune", "Goa", "Delhi"], "Visits": [3, 5, 8]})
+
+
+def _bytes(write) -> bytes:
+    buf = io.BytesIO()
+    write(buf)
+    return buf.getvalue()
+
+
+def _sqlite_bytes(tmp_path) -> bytes:
+    p = tmp_path / "src.db"
+    con = sqlite3.connect(p)
+    SAMPLE.to_sql("trips", con, index=False)
+    con.close()
+    return p.read_bytes()
+
+
+def _docx_bytes() -> bytes:
+    import docx
+    d = docx.Document()
+    d.add_paragraph("Quarterly visits")
+    t = d.add_table(rows=1, cols=2)
+    t.rows[0].cells[0].text, t.rows[0].cells[1].text = "City", "Visits"
+    for c, v in SAMPLE.values:
+        r = t.add_row().cells
+        r[0].text, r[1].text = c, str(v)
+    return _bytes(d.save)
+
+
+def _pptx_bytes() -> bytes:
+    from pptx import Presentation
+    from pptx.util import Inches
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[5])
+    table = slide.shapes.add_table(4, 2, Inches(1), Inches(1.5), Inches(6), Inches(2)).table
+    for i, row in enumerate([["City", "Visits"], *[[c, str(v)] for c, v in SAMPLE.values]]):
+        for j, val in enumerate(row):
+            table.cell(i, j).text = val
+    return _bytes(prs.save)
+
+
+def _pdf_bytes() -> bytes:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(4, 2))
+    ax.axis("off")
+    ax.table(cellText=SAMPLE.astype(str).values.tolist(), colLabels=list(SAMPLE.columns), loc="center")
+    data = _bytes(lambda b: fig.savefig(b, format="pdf"))
+    plt.close(fig)
+    return data
+
+
+def _zip_bytes(members: dict[str, bytes]) -> bytes:
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for n, b in members.items():
+            z.writestr(n, b)
+    return buf.getvalue()
+
+
+def _sav_bytes(tmp_path) -> bytes:
+    import pyreadstat
+    p = tmp_path / "s.sav"
+    pyreadstat.write_sav(SAMPLE, str(p))
+    return p.read_bytes()
+
+
+def _formats(tmp_path) -> dict[str, bytes]:
+    import gzip
+    csv = SAMPLE.to_csv(index=False).encode()
+    return {
+        "visits.csv": csv,
+        "visits.tsv": SAMPLE.to_csv(index=False, sep="\t").encode(),
+        "visits.txt": SAMPLE.to_csv(index=False, sep=";").encode(),
+        "visits.psv": SAMPLE.to_csv(index=False, sep="|").encode(),
+        "visits.xlsx": _bytes(lambda b: SAMPLE.to_excel(b, index=False)),
+        "visits.ods": _bytes(lambda b: SAMPLE.to_excel(b, index=False, engine="odf")),
+        "visits.json": SAMPLE.to_json(orient="records").encode(),
+        "visits.jsonl": SAMPLE.to_json(orient="records", lines=True).encode(),
+        "visits.geojson": json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0, 0]},
+             "properties": {"City": c, "Visits": int(v)}} for c, v in SAMPLE.values]}).encode(),
+        "visits.xml": SAMPLE.to_xml(index=False).encode(),
+        "visits.html": f"<html><body><h1>Report</h1>{SAMPLE.to_html(index=False)}</body></html>".encode(),
+        "visits.md": ("# Visits\n\n| City | Visits |\n|---|---:|\n" +
+                      "".join(f"| {c} | {v} |\n" for c, v in SAMPLE.values)).encode(),
+        "visits.parquet": _bytes(lambda b: SAMPLE.to_parquet(b)),
+        "visits.feather": _bytes(lambda b: SAMPLE.to_feather(b)),
+        "visits.db": _sqlite_bytes(tmp_path),
+        "visits.dta": _bytes(lambda b: SAMPLE.to_stata(b, write_index=False)),
+        "visits.docx": _docx_bytes(),
+        "visits.pptx": _pptx_bytes(),
+        "visits.pdf": _pdf_bytes(),
+        "visits.csv.gz": gzip.compress(csv),
+        "visits_bundle.zip": _zip_bytes({"inner/visits.csv": csv, "__MACOSX/._visits.csv": b"junk"}),
+        "export_no_extension": csv,                                     # sniffed as CSV
+        "report.dat.bin": _bytes(lambda b: SAMPLE.to_excel(b, index=False)),  # sniffed as Excel
+    } | _optional(tmp_path)
+
+
+def _optional(tmp_path) -> dict[str, bytes]:
+    """SPSS needs a compiled library that some machines can't load (e.g. Windows long paths)."""
+    try:
+        return {"visits.sav": _sav_bytes(tmp_path)}
+    except ImportError:
+        return {}
+
+
+def test_every_format_becomes_a_table(tmp_path):
+    for name, raw in _formats(tmp_path).items():
+        db = tmp_path / f"{name}.db"
+        [t] = load_files([(name, raw)], db)
+        cols = [c for c, _, _ in t.columns]
+        assert "city" in cols and "visits" in cols, (name, cols)
+        df = run_query(db, f'SELECT city, visits FROM "{t.name}" ORDER BY visits').df
+        assert df.city.tolist() == ["Pune", "Goa", "Delhi"], name
+        assert df.visits.astype(int).tolist() == [3, 5, 8], name
+
+
+def test_many_tables_in_one_file(tmp_path):
+    html_page = f"<table><tr><th>a</th></tr><tr><td>1</td></tr></table>{SAMPLE.to_html(index=False)}".encode()
+    zipped = _zip_bytes({"a.csv": b"x,y\n1,2\n", "b.json": b'[{"k": 1}]'})
+    assert len(load_files([("page.html", html_page)], tmp_path / "h.db")) == 2
+    assert {t.source for t in load_files([("all.zip", zipped)], tmp_path / "z.db")} == {"all.zip › a", "all.zip › b"}
+
+
+def test_non_table_files_get_a_clear_message(tmp_path):
+    for name, raw, msg in [("photo.png", b"\x89PNG....", "is an image"), ("song.mp3", b"ID3", "is audio"),
+                           ("model.pkl", b"\x80\x04", "unsafe"), ("notes.pdf", _bytes(_blank_pdf), "no tables")]:
+        with pytest.raises(UploadError, match=msg):
+            load_files([(name, raw)], tmp_path / "x.db")
+
+
+def _blank_pdf(buf):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig = plt.figure()
+    fig.text(.5, .5, "Just some text, no table")
+    fig.savefig(buf, format="pdf")
+    plt.close(fig)
