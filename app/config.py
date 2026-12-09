@@ -25,6 +25,9 @@ class Settings:
     query_timeout_s: float = field(default_factory=lambda: float(os.getenv("QUERY_TIMEOUT_S", "5")))
     prompt_version: str = field(default_factory=lambda: os.getenv("PROMPT_VERSION", "v1"))
     max_agent_steps: int = field(default_factory=lambda: int(os.getenv("MAX_AGENT_STEPS", "8")))
+    # "demo" = the built-in e-commerce store; "upload" = tables built from the user's own files
+    dataset: str = "demo"
+    currency: str = "INR"
 
     def __post_init__(self) -> None:
         if not self.model:

@@ -21,11 +21,20 @@ class ChartError(ValueError):
     pass
 
 
+_AGG = {"avg": "Average", "sum": "Total", "count": "Number of", "max": "Highest", "min": "Lowest",
+        "round": "", "total": "Total"}
+
+
 def nice_label(col: str) -> str:
-    """'total_revenue' -> 'Total revenue', 'late_share_percentage' -> 'Late share %'."""
-    s = re.sub(r"[_\s]+", " ", col).strip()
+    """'total_revenue' -> 'Total revenue', 'AVG(T1.monthly_salary)' -> 'Average monthly salary'."""
+    s = re.sub(r"\b\w+\.(?=\w)", "", str(col))  # drop table aliases: T1.salary -> salary
+    s = re.sub(r"\b(avg|sum|count|max|min|round|total)\s*\(", lambda m: _AGG[m.group(1).lower()] + " ", s, flags=re.I)
+    s = re.sub(r"\bdistinct\b|[()*]|,\s*\d+\s*", " ", s, flags=re.I)
+    s = re.sub(r"[_\s]+", " ", s).strip()
     s = re.sub(r"\bpercentage\b|\bpercent\b|\bpct\b", "%", s, flags=re.I)
     s = re.sub(r"\bavg\b", "average", s, flags=re.I)
+    if s.lower() == "number of":
+        s = "Number of rows"
     return s[:1].upper() + s[1:]
 
 
@@ -43,8 +52,8 @@ def _money_scale(col: str, s: pd.Series) -> tuple[float, str]:
     return 1.0, ""
 
 
-def make_chart(df: pd.DataFrame, chart_type: str, x: str, y: str, title: str = "", color: str | None = None
-               ) -> go.Figure:
+def make_chart(df: pd.DataFrame, chart_type: str, x: str, y: str, title: str = "", color: str | None = None,
+               inr: bool = True) -> go.Figure:
     if df is None or df.empty:
         raise ChartError("No data to chart - run a query first")
     if chart_type not in CHART_TYPES:
@@ -56,7 +65,7 @@ def make_chart(df: pd.DataFrame, chart_type: str, x: str, y: str, title: str = "
         raise ChartError(f"y column '{y}' must be numeric")
 
     data = df.copy()
-    scale, unit = _money_scale(y, data[y])
+    scale, unit = _money_scale(y, data[y]) if inr else (1.0, "")
     data[y] = data[y] / scale
     y_title = nice_label(y) + (f" ({unit})" if unit else "")
     labels = {x: nice_label(x), y: y_title}
@@ -118,7 +127,7 @@ def style(fig: go.Figure, title: str, chart_type: str, value_label: str = "", pc
     return fig
 
 
-def auto_chart(df: pd.DataFrame | None, title: str = "") -> go.Figure | None:
+def auto_chart(df: pd.DataFrame | None, title: str = "", inr: bool = True) -> go.Figure | None:
     """A sensible default chart when the agent did not ask for one: 1 label column + 1 number column."""
     if df is None or len(df) < 2 or len(df) > 60:
         return None
@@ -129,7 +138,7 @@ def auto_chart(df: pd.DataFrame | None, title: str = "") -> go.Figure | None:
     x, y = labels[0], nums[-1]
     looks_like_time = any(k in x.lower() for k in ("month", "year", "date", "week", "day"))
     if looks_like_time:
-        return make_chart(df, "line", x, y, title)
+        return make_chart(df, "line", x, y, title, inr=inr)
     # long category names read better as horizontal bars
     long_names = df[x].astype(str).str.len().max() > 12 or len(df) > 8
-    return make_chart(df, "horizontal_bar" if long_names else "bar", x, y, title)
+    return make_chart(df, "horizontal_bar" if long_names else "bar", x, y, title, inr=inr)

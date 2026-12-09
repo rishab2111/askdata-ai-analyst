@@ -12,3 +12,4 @@ logs/
 media/_tmp/
 .claude/
 logs_eval_*.txt
+data/uploads/

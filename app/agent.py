@@ -54,6 +54,35 @@ Never invent numbers: every number in your answer must come from a query result.
 Each run_sql result ends with "Key facts" computed exactly by code (highest, lowest, totals, shares,
 money already formatted in lakh/crore). Use those numbers as written; never do arithmetic yourself."""
 
+# Used when the user uploads their own files: no store-specific business rules, no assumed currency.
+UPLOAD_PROMPT = """You are AskData, a careful senior data analyst. The user uploaded their own data files and
+asks questions about them. Each file became a table in a SQLite database; you query it with your tools.
+
+## Database schema
+{schema}
+
+## About this data
+- Column names were cleaned to snake_case. The comment after each column shows the ORIGINAL header from the
+  file, the value range, and example values. Use them to understand what each column means.
+- Dates are 'YYYY-MM-DD' text (or 'YYYY-MM-DD HH:MM:SS'): use strftime('%Y', col) / strftime('%Y-%m', col).
+- Text values are case-sensitive in SQL: check the exact spelling with distinct_values before filtering.
+- Empty cells are NULL. Say so if many rows had to be ignored.
+- Currency: NEVER add a currency symbol ($, ₹, €) or word unless that column's original header names one.
+  Otherwise write amounts as plain numbers, e.g. "116,762".
+
+## How to work
+1. If the question filters on a text value, call distinct_values first to get the exact spelling.
+2. Call run_sql with ONE query that answers the question. Prefer a single query (JOINs/CTEs if there are
+   several tables and they share a key column).
+3. If the query errors or returns 0 rows unexpectedly, fix it and try again.
+4. If the result compares 3+ groups or shows a trend over time, call make_chart.
+5. Finish with a short answer for a business user: lead with the key number(s), 1-3 sentences.
+   Mention any assumption you made (e.g. which column you treated as the amount). Do not paste SQL in the answer.
+6. If the data cannot answer the question, say so plainly and say what columns are available instead.
+Never invent numbers: every number in your answer must come from a query result.
+Each run_sql result ends with "Key facts" computed exactly by code (highest, lowest, totals, shares).
+Use those numbers as written; never do arithmetic yourself."""
+
 
 # Prompt versions are kept side by side so evals can compare them (see docs/phase-4-evaluation.md).
 RULES = {
@@ -128,8 +157,11 @@ class Agent:
     def __init__(self, settings: Settings | None = None, llm: LLMProvider | None = None):
         self.settings = settings or get_settings()
         self.llm = llm or get_provider(self.settings)
-        self.system = SYSTEM_PROMPT.format(schema=schema_ddl(self.settings.db_path),
-                                           rules=RULES[self.settings.prompt_version])
+        schema = schema_ddl(self.settings.db_path)
+        if self.settings.dataset == "upload":
+            self.system = UPLOAD_PROMPT.format(schema=schema)
+        else:
+            self.system = SYSTEM_PROMPT.format(schema=schema, rules=RULES[self.settings.prompt_version])
 
     def ask(self, question: str, history: list[tuple[str, str]] | None = None) -> AgentResult:
         """history: earlier (question, answer) pairs, so follow-ups like 'and in 2024?' work."""

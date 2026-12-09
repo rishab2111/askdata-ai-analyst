@@ -87,19 +87,19 @@ def format_inr(x: float) -> str:
     return f"{sign}₹{x:,.0f}"
 
 
-def _fmt(col: str, v: float) -> str:
-    if _MONEY.search(col) and abs(v) >= 1000:
+def _fmt(col: str, v: float, inr: bool = True) -> str:
+    if inr and _MONEY.search(col) and abs(v) >= 1000:
         return format_inr(v)
     return f"{v:,.2f}".rstrip("0").rstrip(".") if isinstance(v, float) else f"{v:,}"
 
 
-def key_facts(df: pd.DataFrame) -> list[str]:
+def key_facts(df: pd.DataFrame, inr: bool = True) -> list[str]:
     """Exact facts computed in Python, so the LLM never has to do arithmetic or find a max by eye."""
     nums = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]) and not c.lower().endswith("_id")]
     labels = [c for c in df.columns if c not in nums]
     facts: list[str] = []
     if len(df) == 1:
-        return [f"{c} = {_fmt(c, df[c].iloc[0])}" for c in nums]
+        return [f"{c} = {_fmt(c, df[c].iloc[0], inr)}" for c in nums]
     lab = labels[0] if labels else None
 
     def name(idx) -> str:
@@ -110,23 +110,23 @@ def key_facts(df: pd.DataFrame) -> list[str]:
         if s.empty:
             continue
         hi, lo = s.idxmax(), s.idxmin()  # index labels, so look up with .loc
-        line = (f"{c}: highest = {name(hi)}({_fmt(c, s[hi])}), lowest = {name(lo)}({_fmt(c, s[lo])})")
+        line = (f"{c}: highest = {name(hi)}({_fmt(c, s[hi], inr)}), lowest = {name(lo)}({_fmt(c, s[lo], inr)})")
         if (s >= 0).all() and s.sum() > 0 and not re.search(r"pct|percent|avg|average|rate|score|days|share", c, re.I):
-            line += (f", sum of these {len(s)} rows = {_fmt(c, s.sum())}, "
+            line += (f", sum of these {len(s)} rows = {_fmt(c, s.sum(), inr)}, "
                      f"the highest row is {100 * s[hi] / s.sum():.1f}% of that sum")
         facts.append(line)
     return facts
 
 
-def _df_preview(df: pd.DataFrame, truncated: bool) -> str:
+def _df_preview(df: pd.DataFrame, truncated: bool, inr: bool = True) -> str:
     total = f"{len(df)}{'+' if truncated else ''}"
     shown = df.head(PREVIEW_ROWS).round(2)
     for c in shown.columns:  # show money pre-formatted, so the model never converts units itself
-        if pd.api.types.is_numeric_dtype(shown[c]) and _MONEY.search(c) and shown[c].abs().max() >= 1000:
+        if inr and pd.api.types.is_numeric_dtype(shown[c]) and _MONEY.search(c) and shown[c].abs().max() >= 1000:
             shown[c] = shown[c].map(format_inr)
     head = shown.to_csv(index=False)
     more = f"\n... showing first {PREVIEW_ROWS} of {total} rows" if len(df) > PREVIEW_ROWS else ""
-    facts = key_facts(df)
+    facts = key_facts(df, inr)
     facts_txt = ("\nKey facts (computed exactly - copy these numbers, do not recalculate):\n- "
                  + "\n- ".join(facts)) if facts and not truncated else ""
     return f"{total} rows.\n{head}{more}{facts_txt}"
@@ -134,6 +134,7 @@ def _df_preview(df: pd.DataFrame, truncated: bool) -> str:
 
 def execute_tool(name: str, args: dict[str, Any], ctx: ToolContext) -> ToolOutput:
     db = ctx.settings.db_path
+    inr = ctx.settings.currency == "INR"  # the demo store is in rupees; uploaded files may be anything
     try:
         if name == "describe_table":
             return ToolOutput(describe_table(db, str(args.get("table", ""))))
@@ -144,12 +145,12 @@ def execute_tool(name: str, args: dict[str, Any], ctx: ToolContext) -> ToolOutpu
                 return ToolOutput(f"Unknown table or bad column name. Tables: {list_tables(db)}", True)
             r = run_query(db, f'SELECT "{column}" AS value, COUNT(*) AS n FROM "{table}" '
                               f'GROUP BY 1 ORDER BY n DESC LIMIT 50', 50, ctx.settings.query_timeout_s)
-            return ToolOutput(_df_preview(r.df, r.truncated))
+            return ToolOutput(_df_preview(r.df, r.truncated, inr))
 
         if name == "run_sql":
             sql = str(args.get("sql", "")).strip().rstrip(";")
             from app.guardrails import check_sql  # imported here so Phase 3 works before Phase 5 existed
-            problem = check_sql(sql)
+            problem = check_sql(sql, allowed_tables=set(list_tables(db)))
             if problem:
                 ctx.queries.append({"sql": sql, "ok": False, "error": problem})
                 return ToolOutput(f"Query blocked by guardrails: {problem}", True)
@@ -159,11 +160,11 @@ def execute_tool(name: str, args: dict[str, Any], ctx: ToolContext) -> ToolOutpu
             if r.df.empty:
                 return ToolOutput("0 rows. If you filtered on a text value, check its exact spelling with "
                                   "distinct_values.")
-            return ToolOutput(_df_preview(r.df, r.truncated))
+            return ToolOutput(_df_preview(r.df, r.truncated, inr))
 
         if name == "make_chart":
             ctx.chart = make_chart(ctx.last_df, str(args.get("chart_type")), str(args.get("x")),
-                                   str(args.get("y")), str(args.get("title", "")))
+                                   str(args.get("y")), str(args.get("title", "")), inr=inr)
             return ToolOutput("Chart created and shown to the user.")
 
         return ToolOutput(f"Unknown tool '{name}'", True)

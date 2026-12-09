@@ -27,7 +27,9 @@ WRITE_NODES = (exp.Insert, exp.Update, exp.Delete, exp.Drop, exp.Create, exp.Alt
 MAX_SQL_CHARS = 5000
 
 
-def check_sql(sql: str) -> str | None:
+def check_sql(sql: str, allowed_tables: set[str] | None = None) -> str | None:
+    """allowed_tables: the tables of the database being queried (the demo store's by default)."""
+    allowed = {t.lower() for t in (allowed_tables or ALLOWED_TABLES)}
     if not sql or not sql.strip():
         return "Empty query"
     if len(sql) > MAX_SQL_CHARS:
@@ -51,6 +53,8 @@ def check_sql(sql: str) -> str | None:
     cte_names = {c.alias_or_name.lower() for c in tree.find_all(exp.CTE)}
     for t in tree.find_all(exp.Table):
         name = t.name.lower()
-        if name and name not in ALLOWED_TABLES and name not in cte_names:
-            return f"Unknown or forbidden table '{t.name}'. Allowed: {', '.join(sorted(ALLOWED_TABLES))}"
+        if name.startswith("sqlite_"):
+            return f"Forbidden table '{t.name}' (system table)"
+        if name and name not in allowed and name not in cte_names:
+            return f"Unknown or forbidden table '{t.name}'. Allowed: {', '.join(sorted(allowed))}"
     return None
