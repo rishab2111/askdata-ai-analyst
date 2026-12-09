@@ -55,11 +55,9 @@ def ask(page: Page, question: str, n_done: int, timeout_s: int = 300) -> None:
     box.press_sequentially(question, delay=35)
     time.sleep(0.4)
     box.press("Enter")
-    # done when a new set of metrics appears and the spinner is gone
-    page.wait_for_function(
-        f"document.querySelectorAll('[data-testid=\"stMetric\"]').length >= {4 * (n_done + 1)} && "
-        "document.querySelectorAll('[data-testid=\"stSpinner\"]').length === 0",
-        timeout=timeout_s * 1000)
+    # done when a new answer's meta row (time / steps / cost pills) appears
+    page.wait_for_function(f"document.querySelectorAll('.answer-meta').length >= {n_done + 1}",
+                           timeout=timeout_s * 1000)
     time.sleep(1.5)  # let the chart animate in
 
 
@@ -126,15 +124,14 @@ def main() -> None:
                 page.screenshot(path=str(out / f"{i + 1:02d}_answer.png"))
                 msg.screenshot(path=str(out / f"{i + 1:02d}_answer_card.png"))
                 if i == args.detail:
-                    exp = msg.locator('[data-testid="stExpander"]')
-                    for label in ("SQL", "Agent trace"):
-                        exp.filter(has_text=label).first.locator("summary").click()
-                        time.sleep(0.8)
-                    exp.filter(has_text="SQL").first.scroll_into_view_if_needed()
-                    page.mouse.wheel(0, 120)
-                    time.sleep(1)
+                    msg.locator('[data-testid="stTab"]', has_text="How I worked").first.click()
+                    time.sleep(1.2)
+                    msg.locator('[data-testid="stTab"]').first.scroll_into_view_if_needed()
+                    time.sleep(0.8)
                     page.screenshot(path=str(out / f"{i + 1:02d}_sql_and_trace.png"))
                     time.sleep(2)
+                    msg.locator('[data-testid="stTab"]').first.click()
+                    time.sleep(1)
             time.sleep(2)
             video = page.video.path()
             ctx.close()
