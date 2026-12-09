@@ -17,10 +17,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd  # noqa: E402
+import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from app.agent import Agent, AgentResult  # noqa: E402
-from app.charts import auto_chart, nice_label  # noqa: E402
+from app.charts import PALETTE, auto_chart, nice_label  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.query_log import log_result  # noqa: E402
 from app.uploads import UploadError, load_files, suggest_questions  # noqa: E402
@@ -40,142 +41,8 @@ EXAMPLES = [
     ("🤝", "Which acquisition channel brings the most loyal customers?", "Customer loyalty"),
 ]
 
-CSS = """
-<style>
-  :root { --ink:#0F172A; --muted:#64748B; --line:#E5E7EF; --brand:#4F46E5; --brand2:#7C3AED; --soft:#F5F6FB; }
-  html, body, [class*="css"], .stMarkdown, button, input, textarea {
-    font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif !important; }
-  [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer { display:none !important; }
-  [data-testid="stHeader"] { background: transparent; }
-  .block-container { padding-top: 1.6rem; padding-bottom: 7rem; max-width: 1080px; }
-
-  /* ---------- hero ---------- */
-  .hero { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 55%, #A855F7 100%); color: white;
-          border-radius: 22px; padding: 34px 36px 30px; margin-bottom: 26px; position: relative; overflow: hidden;
-          box-shadow: 0 18px 40px -18px rgba(79,70,229,.55); }
-  .hero:after { content:""; position:absolute; right:-80px; top:-80px; width:300px; height:300px; border-radius:50%;
-                background: radial-gradient(circle, rgba(255,255,255,.18), rgba(255,255,255,0) 70%); }
-  .hero .kicker { font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; opacity:.85; font-weight:600; }
-  .hero h1 { color:white; font-size:2.35rem; font-weight:750; margin:.25rem 0 .4rem; padding:0; line-height:1.15; }
-  .hero p { font-size:1.05rem; opacity:.92; max-width:640px; margin:0 0 1.2rem; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { background: rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:999px;
-          padding:5px 12px; font-size:.84rem; backdrop-filter: blur(4px); }
-  .section-title { font-weight:650; color:var(--ink); font-size:1.02rem; margin: 4px 0 10px; }
-
-  /* ---------- suggestion cards ---------- */
-  div[class*="st-key-sugg_"] button { background:white; border:1px solid var(--line); border-radius:16px;
-      height:104px; padding:14px 16px; display:flex; text-align:left; justify-content:flex-start; align-items:flex-start;
-      box-shadow: 0 1px 2px rgba(15,23,42,.04); transition: all .15s ease; }
-  div[class*="st-key-sugg_"] button p { text-align:left; font-size:.95rem; color:var(--ink); line-height:1.45; }
-  div[class*="st-key-sugg_"] button * { white-space:normal !important; overflow:visible !important;
-      text-overflow:clip !important; }
-  div[class*="st-key-sugg_"] button p:last-child { font-size:.8rem; margin-top:4px; }
-  div[class*="st-key-sugg_"] button > div { width:100%; justify-content:flex-start !important; align-items:flex-start !important; }
-  div[class*="st-key-sugg_"] button [data-testid="stMarkdownContainer"] { text-align:left; width:100%; }
-  div[class*="st-key-sugg_"] button:hover { border-color:#A5B4FC; transform: translateY(-2px);
-      box-shadow: 0 10px 24px -12px rgba(79,70,229,.45); }
-
-  /* ---------- compact header once chatting ---------- */
-  .topbar { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
-  .logo { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center;
-          background: linear-gradient(135deg,#4F46E5,#7C3AED); color:white; font-size:20px;
-          box-shadow: 0 6px 16px -6px rgba(79,70,229,.6); }
-  .topbar .name { font-weight:750; font-size:1.25rem; color:var(--ink); line-height:1.1; }
-  .topbar .tag { color:var(--muted); font-size:.85rem; }
-
-  /* ---------- chat ---------- */
-  [data-testid="stChatMessage"] { background:transparent; padding: 6px 0; gap: 14px; }
-  [data-testid="stChatMessageContent"][aria-label="Chat message from user"] {
-      background: #EEF0FF; border-radius: 4px 16px 16px 16px; padding: 10px 16px; color: var(--ink);
-      font-weight: 550; flex: 0 1 auto; width: auto; margin-left: 0 !important; margin-right: auto !important; }
-  [data-testid="stChatMessageContent"][aria-label="Chat message from assistant"] {
-      background: white; border: 1px solid var(--line); border-radius: 4px 18px 18px 18px; padding: 18px 22px 12px;
-      box-shadow: 0 8px 28px -18px rgba(15,23,42,.25); }
-  [data-testid="stChatMessage"] > div[aria-hidden="true"] { border-radius: 12px; width: 36px; height: 36px;
-      font-size: 18px; display:flex; align-items:center; justify-content:center; background:#F1F5F9; }
-  [data-testid="stChatMessage"]:has([aria-label="Chat message from assistant"]) > div[aria-hidden="true"] {
-      background: linear-gradient(135deg,#4F46E5,#7C3AED); }
-
-  .meta { display:flex; flex-wrap:wrap; gap:6px; margin: 6px 0 10px; }
-  .pill { display:inline-flex; align-items:center; gap:5px; background: var(--soft); border:1px solid var(--line);
-          color:#334155; border-radius:999px; padding:3px 10px; font-size:.78rem; white-space:nowrap; }
-  .pill.ok { background:#ECFDF5; border-color:#A7F3D0; color:#047857; }
-  .pill.free { background:#EEF2FF; border-color:#C7D2FE; color:#4338CA; }
-
-  /* tabs */
-  [data-testid="stTab"] { padding: 6px 12px; border-radius: 10px 10px 0 0; }
-  [data-testid="stTab"] p { font-size: .88rem; font-weight: 600; }
-
-  /* agent trace timeline */
-  .step { display:flex; gap:12px; align-items:flex-start; margin: 12px 0 4px; }
-  .dot { width:26px; height:26px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center;
-         font-size:.78rem; font-weight:700; color:white; background:#10B981; }
-  .dot.err { background:#E11D48; }
-  .step .what { font-weight:650; color:var(--ink); font-size:.92rem; }
-  .step .what code { background:#EEF2FF; color:#4338CA; padding:1px 6px; border-radius:6px; font-size:.82rem; }
-  .step .ms { color:var(--muted); font-size:.8rem; margin-left:6px; }
-  .step .desc { color:var(--muted); font-size:.82rem; }
-
-  /* chat input */
-  [data-testid="stChatInput"] { border-radius: 16px !important; border: 1px solid #C7D2FE !important;
-      box-shadow: 0 10px 30px -14px rgba(79,70,229,.45); background: white; }
-  [data-testid="stBottom"] > div { background: linear-gradient(180deg, rgba(255,255,255,0), #fff 35%); }
-
-  /* ---------- sidebar ---------- */
-  [data-testid="stSidebar"] { background: #FAFAFD; border-right: 1px solid var(--line); }
-  [data-testid="stSidebar"] .block-container { padding-top: 1.2rem; }
-  .side-brand { display:flex; align-items:center; gap:10px; margin-bottom: 14px; }
-  .side-brand .name { font-weight:750; font-size:1.15rem; color:var(--ink); }
-  .status { display:flex; align-items:center; gap:8px; background:white; border:1px solid var(--line);
-            border-radius:12px; padding:10px 12px; font-size:.85rem; color:#334155; margin-bottom: 12px; }
-  .status b { color: var(--ink); }
-  .live { width:9px; height:9px; border-radius:50%; background:#10B981; box-shadow:0 0 0 4px rgba(16,185,129,.18); flex:none; }
-  .live.off { background:#E11D48; box-shadow:0 0 0 4px rgba(225,29,72,.15); }
-  .side-label { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
-                font-weight:650; margin: 18px 0 8px; }
-  .tbl { display:flex; justify-content:space-between; font-size:.85rem; color:#334155; padding:5px 2px;
-         border-bottom: 1px dashed var(--line); }
-  .tbl span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .guard { font-size:.8rem; color:#334155; line-height:1.9; }
-  [data-testid="stSidebar"] [data-testid="stButtonGroup"], [data-testid="stSidebar"] [data-testid="stButtonGroup"] > div
-      { width: 100%; display: flex; }
-  [data-testid="stSidebar"] [data-testid="stButtonGroup"] button { flex: 1 1 0; max-width: none; min-width: 0; }
-  [data-testid="stSidebar"] .stElementContainer:has([data-testid="stButtonGroup"]) { width: 100% !important; }
-  [data-testid="stSidebar"] [data-testid="stButtonGroup"] > div { max-width: none !important; width: 100% !important; }
-
-  /* ---------- upload ---------- */
-  .hero.files { background: linear-gradient(135deg, #0F766E 0%, #0EA5E9 60%, #6366F1 100%);
-                box-shadow: 0 18px 40px -18px rgba(14,165,233,.55); }
-  [data-testid="stFileUploaderDropzone"] { border: 2px dashed #A5B4FC !important; background: #F8F9FF !important;
-      border-radius: 18px !important; padding: 28px 20px !important; }
-  [data-testid="stFileUploaderDropzone"]:hover { border-color: #6366F1 !important; background: #EEF0FF !important; }
-  .features { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 8px; }
-  .feature { background:white; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
-  .feature b { display:block; color:var(--ink); font-size:.92rem; margin-bottom:2px; }
-  .feature span { color:var(--muted); font-size:.82rem; line-height:1.4; }
-  .ready { display:flex; align-items:center; gap:12px; margin: 4px 0 14px; }
-  .ready .tick { width:38px; height:38px; border-radius:12px; background:#ECFDF5; color:#047857; font-size:20px;
-                 display:flex; align-items:center; justify-content:center; border:1px solid #A7F3D0; }
-  .ready .t1 { font-weight:750; font-size:1.2rem; color:var(--ink); line-height:1.15; }
-  .ready .t2 { color:var(--muted); font-size:.86rem; }
-  .tcard { background:white; border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:12px;
-           box-shadow: 0 6px 20px -16px rgba(15,23,42,.3); }
-  .tcard .head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px; }
-  .tcard .tname { font-weight:700; color:var(--ink); font-family: Consolas, "Cascadia Mono", monospace; font-size:.95rem; }
-  .tcard .tmeta { color:var(--muted); font-size:.8rem; }
-  .cols { display:flex; flex-wrap:wrap; gap:6px; }
-  .col { border-radius:8px; padding:3px 8px; font-size:.78rem; border:1px solid; white-space:nowrap; }
-  .col.number { background:#EEF2FF; border-color:#C7D2FE; color:#3730A3; }
-  .col.date { background:#FFF7ED; border-color:#FED7AA; color:#9A3412; }
-  .col.text { background:#F8FAFC; border-color:#E2E8F0; color:#334155; }
-  .legend { color:var(--muted); font-size:.76rem; margin-top:10px; }
-  .fix { font-size:.84rem; color:#334155; padding:3px 0; }
-  .source-badge { display:inline-flex; align-items:center; gap:6px; background:#F0FDFA; border:1px solid #99F6E4;
-                  color:#0F766E; border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600; }
-</style>
-"""
-st.markdown(CSS, unsafe_allow_html=True)
+CSS = (Path(__file__).with_name("style.css")).read_text(encoding="utf-8")
+st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 DEMO, FILES = "🛒 Demo", "📁 My files"
 UPLOAD_DIR = ROOT / "data" / "uploads"
@@ -277,7 +144,7 @@ def render_result(r: AgentResult, key: str, inr: bool) -> None:
     for name, tab in zip(tabs, st.tabs(tabs)):
         with tab:
             if name.endswith("Chart"):
-                st.plotly_chart(fig, use_container_width=True, key=f"chart_{key}",
+                st.plotly_chart(dark_chart(fig), use_container_width=True, key=f"chart_{key}",
                                 config={"displayModeBar": False})
             elif name.endswith("Data"):
                 df = r.df.round(2).rename(columns=nice_label)
@@ -292,6 +159,38 @@ def render_result(r: AgentResult, key: str, inr: bool) -> None:
                 st.caption("Checked by the SQL guardrails and run on a read-only connection.")
             else:
                 render_trace(r)
+
+
+# Charts are built light (for the API and exported images); the UI re-steps them for the dark canvas.
+# Same slot order as app.charts.PALETTE; validated on the card colour #111729 (lightness, CVD, contrast).
+DARK_PALETTE = ["#9887EF", "#E76624", "#00A888", "#D28E05", "#E24D8B", "#0AAC23", "#338CED", "#EB6263"]
+DARK_MAP = {c.lower(): d for c, d in zip(PALETTE, DARK_PALETTE)}
+CARD, INK_D, MUTED_D, GRID_D = "#111729", "#EEF0FA", "#8D96B2", "rgba(148,163,255,.10)"
+
+
+def dark_chart(fig):
+    fig = go.Figure(fig)  # copy: the result is cached in history
+    for t in fig.data:
+        m = getattr(t, "marker", None)
+        if m is not None:
+            if isinstance(m.color, str):
+                m.color = DARK_MAP.get(m.color.lower(), m.color)
+            elif t.type == "pie" and m.colors is not None:
+                m.colors = [DARK_MAP.get(str(c).lower(), c) for c in m.colors]
+            if m.line is not None and m.line.color in ("white", "#FFFFFF", "#ffffff"):
+                m.line.color = CARD
+        if t.type == "pie" and (m is None or m.colors is None):
+            t.marker.colors = DARK_PALETTE
+            t.marker.line.color = CARD
+        line = getattr(t, "line", None)
+        if line is not None and isinstance(line.color, str):
+            line.color = DARK_MAP.get(line.color.lower(), line.color)
+    fig.update_layout(colorway=DARK_PALETTE, font_color=MUTED_D, title_font_color=INK_D, barcornerradius=4,
+                      legend_font_color=INK_D,
+                      hoverlabel=dict(bgcolor=CARD, bordercolor="rgba(148,163,255,.35)", font_color=INK_D))
+    fig.update_xaxes(gridcolor=GRID_D, linecolor="rgba(148,163,255,.25)", tickfont_color=MUTED_D)
+    fig.update_yaxes(gridcolor=GRID_D, tickfont_color=MUTED_D)
+    return fig
 
 
 def chat_markdown(history: list[tuple[str, AgentResult]], title: str) -> str:
@@ -335,8 +234,8 @@ st.session_state.setdefault("source", DEMO)
 
 # ---------------- sidebar ----------------
 with st.sidebar:
-    st.markdown('<div class="side-brand"><div class="logo">📊</div><div class="name">AskData</div></div>',
-                unsafe_allow_html=True)
+    st.markdown('<div class="side-brand"><div class="logo">📊</div><div><div class="name">AskData</div>'
+                '<div class="sub">AI data analyst</div></div></div>', unsafe_allow_html=True)
     provider = st.session_state.get("provider", defaults.provider)
     model = st.session_state.get("model", defaults.model)
     ok = model_status(provider, defaults.ollama_host)
@@ -354,8 +253,8 @@ with st.sidebar:
         db_path, dataset, inr = str(defaults.db_path), "demo", True
         st.markdown('<div class="side-label">What\'s in the data</div>', unsafe_allow_html=True)
         rows = "".join(f'<div class="tbl"><span>{n}</span><span>{c:,}</span></div>' for n, c in table_sizes(db_path))
-        st.markdown(rows + '<div style="font-size:.78rem;color:#64748B;margin-top:8px">Indian e-commerce store · '
-                    'Jan 2024 – Dec 2025</div>', unsafe_allow_html=True)
+        st.markdown(rows + '<div class="side-note">Indian e-commerce store · Jan 2024 – Dec 2025</div>',
+                    unsafe_allow_html=True)
     else:
         db_path, dataset, inr = (up["db"] if up else ""), "upload", False
         if up:
@@ -380,8 +279,8 @@ with st.sidebar:
             "gemma4:e4b" if p == "ollama" else "claude-opus-5-5"), key="model")
 
     st.markdown('<div class="side-label">Safety</div>', unsafe_allow_html=True)
-    st.markdown('<div class="guard">🔒 Read-only database<br>🛡 Every query checked by a SQL parser<br>'
-                '⏱ 5-second query timeout · row limit<br>💻 Your files stay on this computer</div>',
+    st.markdown('<div class="guard"><div>🔒 Read-only database</div><div>🛡 Every query checked by a SQL parser</div>'
+                '<div>⏱ 5-second timeout · row limit</div><div>💻 Your files stay on this computer</div></div>',
                 unsafe_allow_html=True)
 
     history = st.session_state.histories[source]
@@ -396,14 +295,14 @@ with st.sidebar:
 # ---------------- main ----------------
 if source == FILES and not up:
     st.markdown("""
-    <div class="hero files">
-      <div class="kicker">Bring your own data</div>
-      <h1>Upload a file. Ask it anything.</h1>
-      <p>Drop in a spreadsheet or export from any tool. AskData turns it into tables, tidies messy numbers and
-         dates, and then answers your questions with SQL, numbers and charts.</p>
-      <div class="chips"><span class="chip">📄 CSV · TSV</span><span class="chip">📊 Excel (every sheet)</span>
-        <span class="chip">🧾 JSON</span><span class="chip">🗃 Parquet</span><span class="chip">Up to 50 MB</span></div>
-    </div>""", unsafe_allow_html=True)
+    <div class="hero">
+      <div class="eyebrow"><span class="new">New</span> Bring your own data</div>
+      <h1>Upload a file.<br><span class="grad">Ask it anything.</span></h1>
+      <p>Drop in a spreadsheet or an export from any tool. AskData turns it into tables, tidies messy numbers
+         and dates, then answers your questions with SQL, numbers and charts.</p>
+      <div class="formats"><span>CSV · TSV</span><span>Excel · every sheet</span><span>JSON</span>
+        <span>Parquet</span><span>Up to 50 MB</span></div>
+    </div><div style="height:26px"></div>""", unsafe_allow_html=True)
     files = st.file_uploader("Upload files", type=["csv", "tsv", "txt", "xlsx", "xls", "json", "parquet"],
                              accept_multiple_files=True, label_visibility="collapsed")
     c1, c2 = st.columns([1, 2.4])
@@ -413,12 +312,12 @@ if source == FILES and not up:
                "shared columns.")
     st.markdown("""
     <div class="features">
-      <div class="feature"><b>🧹 Cleans as it loads</b><span>"₹1,250" and "12%" become numbers, any date format
-        becomes YYYY-MM-DD, duplicate rows are dropped.</span></div>
-      <div class="feature"><b>🧠 Understands your columns</b><span>Original headers and example values are shown to
-        the AI, so it knows what "Amt (incl GST)" means.</span></div>
-      <div class="feature"><b>🔒 Private and read-only</b><span>Files are stored only on this computer and can't be
-        changed by any question.</span></div>
+      <div class="feature"><div class="ic">🧹</div><b>Cleans as it loads</b><span>"₹1,250" and "12%" become numbers,
+        any date format becomes YYYY-MM-DD, duplicate rows are dropped.</span></div>
+      <div class="feature"><div class="ic">🧠</div><b>Understands your columns</b><span>Original headers and example
+        values go to the AI, so it knows what "Amt (incl GST)" means.</span></div>
+      <div class="feature"><div class="ic">🔒</div><b>Private and read-only</b><span>Files stay on this computer and
+        no question can change them.</span></div>
     </div>""", unsafe_allow_html=True)
     try:
         if files:
@@ -438,14 +337,16 @@ history = st.session_state.histories[source]
 if not history and source == DEMO:
     st.markdown("""
     <div class="hero">
-      <div class="kicker">AI data analyst</div>
-      <h1>Ask your data anything.</h1>
-      <p>Type a business question in plain English. AskData writes the SQL, runs it, checks the result
-         and answers with numbers and a chart, and shows you exactly how it got there.</p>
-      <div class="chips">
-        <span class="chip">🛒 22,000 orders</span><span class="chip">👥 5,000 customers</span>
-        <span class="chip">📦 240 products</span><span class="chip">🎯 90% accurate on a 40-question benchmark</span>
-      </div>
+      <div class="eyebrow"><span class="new">Live</span> AI data analyst · running on your GPU</div>
+      <h1>Ask your data <span class="grad">anything.</span></h1>
+      <p>Type a business question in plain English. AskData writes the SQL, runs it, checks the result,
+         and answers with numbers, a chart and every step it took.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v">22,000</div><div class="l">orders in the demo store</div></div>
+      <div class="stat"><div class="v">5,000</div><div class="l">customers across India</div></div>
+      <div class="stat"><div class="v">240</div><div class="l">products in 8 categories</div></div>
+      <div class="stat"><div class="v">90%</div><div class="l">accurate on a 40-question benchmark</div></div>
     </div>""", unsafe_allow_html=True)
     st.markdown('<div class="section-title">Try one of these</div>', unsafe_allow_html=True)
     suggestion_grid(EXAMPLES, "demo")
@@ -481,11 +382,10 @@ elif not history:
     suggestion_grid([(icons[i % 6], q, "") for i, q in enumerate(up["questions"])], "up")
 else:
     badge = (f'<span class="source-badge">📁 {html.escape(", ".join(up["files"]))}</span>' if source == FILES
-             else '<span class="source-badge" style="background:#EEF2FF;border-color:#C7D2FE;color:#4338CA">'
-                  '🛒 Demo store</span>')
-    st.markdown(f'<div class="topbar"><div class="logo">📊</div><div><div class="name">AskData {badge}</div>'
-                '<div class="tag">Ask follow-ups: "and in 2024?", "break that down by region"</div></div></div>',
-                unsafe_allow_html=True)
+             else '<span class="source-badge demo">🛒 Demo store</span>')
+    st.markdown(f'<div class="topbar"><div class="left"><div class="logo">📊</div><div><div class="name">AskData</div>'
+                '<div class="tag">Ask follow-ups: "and in 2024?", "break that down by region"</div></div></div>'
+                f'{badge}</div>', unsafe_allow_html=True)
     for i, (q, r) in enumerate(history):
         with st.chat_message("user", avatar="🧑"):
             st.markdown(q)
